@@ -270,7 +270,8 @@
           <option value="10">10</option>
         </select>
       </div>
-      <div id="chordGrid" class="chord-grid" role="grid" aria-label="Grille d'accords"></div>
+      <div id="capoAdvice" class="no-print text-left text-xs font-bold text-stone-600 mb-2 px-1" aria-live="polite"></div>
+            <div id="chordGrid" class="chord-grid" role="grid" aria-label="Grille d'accords"></div>
 
       <!-- Calque des cadres de texte en placement libre -->
       <div id="freeTextLayer" class="pointer-events-none absolute inset-0 overflow-hidden rounded-2xl"></div>
@@ -285,7 +286,6 @@
     </main>
   </div>
 
-  <div id="capoAdvice" class="no-print" aria-live="polite"></div>
 
   <!-- Pied de page applicatif -->
   <footer class="no-print py-4 text-center text-xs font-semibold text-stone-500">
@@ -2988,7 +2988,7 @@ function applyDivisionToMeasure(measure, mode, n) {
       }
       function updateCapoAdvice() {
         const el = document.getElementById('capoAdvice'); if (!el) return;
-        const ch = collectChords(); if (!ch.length) { el.textContent = ''; return; }
+        const ch = collectChords(); if (!ch.length) { el.textContent = ''; el.removeAttribute('title'); return; }
         const res = [];
         for (let k = 0; k <= 7; k++) {
           const shapes = [...new Set(ch.map((c) => CHROMATIC_SHARP[mod12(c.pc - k)] + normQ(c.qual)))];
@@ -2997,8 +2997,21 @@ function applyDivisionToMeasure(measure, mode, n) {
         }
         res.sort((a, b) => b.score - a.score || a.k - b.k);
         const b = res[0];
-        el.textContent = b.k === 0 ? `Capo : aucun nécessaire (${b.easy}/${b.shapes.length} formes ouvertes)`
-          : `Capo conseillé : case ${b.k} → formes ${b.shapes.slice(0, 10).join(' ')} (${b.easy}/${b.shapes.length} formes ouvertes)`;
+        const alt = res.find((r) => r.k !== b.k && r.score >= b.score * 0.85);
+        const parts = [];
+        if (b.k === 0) {
+          parts.push(`Capo : aucun nécessaire (accordage standard · ${b.easy}/${b.shapes.length} formes ouvertes)`);
+        } else {
+          parts.push(`Capo conseillé : case ${b.k} → formes ${b.shapes.slice(0, 10).join(' ')} (${b.easy}/${b.shapes.length} formes ouvertes)`);
+        }
+        if (alt) {
+          parts.push(alt.k === 0 ? `Alternative : sans capo (${alt.easy}/${alt.shapes.length})` : `Alternative : capo ${alt.k} (${alt.easy}/${alt.shapes.length})`);
+        }
+        el.textContent = parts.join(' · ');
+        const nonEasy = b.shapes.filter((s) => !EASY.has(s));
+        el.title = nonEasy.length
+          ? `Tonalité réelle : ${state.key} · Formes barrées / moins courantes : ${nonEasy.join(', ')}`
+          : `Tonalité réelle : ${state.key} · Toutes les formes sont ouvertes / courantes`;
       }
 
       // ---------- Audio précis (horloge audio) + accords ----------
