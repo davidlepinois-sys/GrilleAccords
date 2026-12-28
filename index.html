@@ -1,0 +1,3362 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>Générateur de Grille d'Accords v4 (Hors Ligne) — 2026 © David LEPINOIS</title>
+  <link rel="stylesheet" href="style.css">
+
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+</head>
+<body class="min-h-screen flex flex-col">
+  <div class="max-w-6xl w-full mx-auto px-3 sm:px-6 py-5 flex-1">
+    <!-- Barre supérieure de commandes -->
+    <section class="no-print bg-white border border-stone-200 rounded-2xl shadow-sm p-4 sm:p-5 mb-6 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-stone-100 pb-3">
+        <div>
+          <h1 class="text-lg sm:text-xl font-extrabold text-stone-900 tracking-tight">Générateur de Grille d'Accords <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 align-middle">v4</span></h1>
+          <p class="text-xs text-stone-500">Moteur musical normalisé · Saisie séquentielle &amp; silences · Lecture audio (tempo précis + accords) · Exports PNG/PDF · Bibliothèque JSON</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="playStopBtn" type="button" class="touch-btn px-3.5 rounded-xl bg-emerald-600 text-white text-xs font-bold transition shadow-sm">
+            ▶ <span id="playStopLabel">Écouter</span>
+          </button>
+          <label class="v3-chk" title="Jouer aussi les accords pendant l'écoute"><input type="checkbox" id="playChordsChk" checked /> Accords</label>
+          <button id="undoBtn" type="button" disabled aria-label="Annuler" title="Annuler (Ctrl+Z)" class="touch-btn px-3 rounded-xl border border-stone-300 bg-white text-stone-700 text-xs font-semibold transition">↶</button>
+          <button id="redoBtn" type="button" disabled aria-label="Rétablir" title="Rétablir (Ctrl+Y)" class="touch-btn px-3 rounded-xl border border-stone-300 bg-white text-stone-700 text-xs font-semibold transition">↷</button>
+          <button id="libraryBtn" type="button" class="touch-btn px-3 rounded-xl border border-stone-300 bg-white text-stone-700 text-xs font-semibold transition">📚 Mes grilles</button>
+          <button id="exportPngBtn" type="button" class="touch-btn px-3 rounded-xl bg-stone-800 text-white text-xs font-semibold transition">
+            Export PNG
+          </button>
+          <button id="exportPdfBtn" type="button" class="touch-btn px-3 rounded-xl bg-amber-600 text-white text-xs font-semibold transition">
+            Export PDF
+          </button>
+          <button id="copyTextBtn" type="button" class="touch-btn px-3 rounded-xl border border-stone-300 bg-white text-stone-700 text-xs font-semibold transition">
+            Copier texte
+          </button>
+          <button id="printBtn" type="button" class="touch-btn px-3 rounded-xl border border-stone-300 bg-white text-stone-700 text-xs font-semibold transition">
+            Imprimer
+          </button>
+        </div>
+      </div>
+
+      <!-- Saisie libre Titre / Artiste / Copyright -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div>
+          <label for="panelTitleInput" class="block text-[11px] font-bold uppercase tracking-wider text-stone-500 mb-1">Titre (saisie libre)</label>
+          <input id="panelTitleInput" type="text" placeholder="Titre du morceau..." class="touch-input w-full rounded-xl border border-stone-300 bg-stone-50 px-3 py-1.5 text-sm font-semibold text-stone-900 focus:bg-white focus:border-amber-500" />
+        </div>
+        <div>
+          <label for="panelArtistInput" class="block text-[11px] font-bold uppercase tracking-wider text-stone-500 mb-1">Artiste / Compositeur (saisie libre)</label>
+          <input id="panelArtistInput" type="text" placeholder="Artiste ou compositeur..." class="touch-input w-full rounded-xl border border-stone-300 bg-stone-50 px-3 py-1.5 text-sm font-semibold text-stone-900 focus:bg-white focus:border-amber-500" />
+        </div>
+        <div>
+          <label for="panelCopyrightInput" class="block text-[11px] font-bold uppercase tracking-wider text-stone-500 mb-1">Copyright</label>
+          <input id="panelCopyrightInput" type="text" placeholder="2026 © David LEPINOIS" class="touch-input w-full rounded-xl border border-stone-300 bg-stone-50 px-3 py-1.5 text-sm font-semibold text-stone-900 focus:bg-white focus:border-amber-500" />
+        </div>
+      </div>
+
+      <!-- Structure, métrique, tonalité et tempo -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5 items-end">
+        <div>
+          <label for="presetSelect" class="block text-[11px] font-bold text-stone-500 mb-1">Structure</label>
+          <select id="presetSelect" class="touch-input w-full rounded-xl border border-stone-300 bg-stone-50 px-2.5 py-1.5 text-xs font-semibold text-stone-700">
+            <option value="empty">Grille vierge</option>
+            <option value="blues12">Blues 12 mesures</option>
+            <option value="aaba32">Forme AABA (32)</option>
+          </select>
+        </div>
+        <div>
+          <label for="measuresCountInput" class="block text-[11px] font-bold text-stone-500 mb-1">Nb mesures</label>
+          <input id="measuresCountInput" type="number" min="1" max="128" value="16" class="touch-input w-full rounded-xl border border-stone-300 bg-stone-50 px-2.5 py-1.5 text-xs font-bold text-stone-800" />
+        </div>
+        <div class="flex gap-1.5 col-span-2 sm:col-span-2">
+          <button id="add4BarsBtn" type="button" class="touch-btn flex-1 rounded-xl border border-stone-300 bg-stone-50 px-2 text-xs font-bold text-stone-700">+4</button>
+          <button id="add8BarsBtn" type="button" class="touch-btn flex-1 rounded-xl border border-stone-300 bg-stone-50 px-2 text-xs font-bold text-stone-700">+8</button>
+          <button id="add16BarsBtn" type="button" class="touch-btn flex-1 rounded-xl border border-stone-300 bg-stone-50 px-2 text-xs font-bold text-stone-700">+16</button>
+        </div>
+        <div>
+          <label for="timeSignatureSelect" class="block text-[11px] font-bold text-stone-500 mb-1">Métrique</label>
+          <select id="timeSignatureSelect" class="touch-input w-full rounded-xl border border-stone-300 bg-stone-50 px-2.5 py-1.5 text-xs font-bold text-stone-800">
+            <option value="4/4" selected>4/4</option>
+            <option value="3/4">3/4</option>
+            <option value="2/4">2/4</option>
+            <option value="6/8">6/8 (6 croches)</option>
+            <option value="custom">Personnalisée</option>
+          </select>
+        </div>
+        <div>
+          <label for="beatsPerBarInput" class="block text-[11px] font-bold text-stone-500 mb-1">Temps / mes.</label>
+          <input id="beatsPerBarInput" type="number" min="2" max="12" value="4" class="touch-input w-full rounded-xl border border-stone-300 bg-stone-50 px-2.5 py-1.5 text-xs font-bold text-stone-800" />
+        </div>
+        <div>
+          <label for="keySelect" class="block text-[11px] font-bold text-stone-500 mb-1">Tonalité</label>
+          <select id="keySelect" class="touch-input w-full rounded-xl border border-stone-300 bg-stone-50 px-2.5 py-1.5 text-xs font-bold text-stone-800">
+            <option value="C" selected>Do (C)</option>
+            <option value="Db">Réb (Db)</option>
+            <option value="D">Ré (D)</option>
+            <option value="Eb">Mib (Eb)</option>
+            <option value="E">Mi (E)</option>
+            <option value="F">Fa (F)</option>
+            <option value="F#">Fa# (F#)</option>
+            <option value="G">Sol (G)</option>
+            <option value="Ab">Lab (Ab)</option>
+            <option value="A">La (A)</option>
+            <option value="Bb">Sib (Bb)</option>
+            <option value="B">Si (B)</option>
+          </select>
+        </div>
+        <div>
+          <label for="tempoInput" id="tempoLabel" class="block text-[11px] font-bold text-stone-500 mb-1">Tempo (BPM)</label>
+          <input id="tempoInput" type="number" min="40" max="260" value="120" class="touch-input w-full rounded-xl border border-stone-300 bg-stone-50 px-2.5 py-1.5 text-xs font-bold text-stone-800" />
+        </div>
+      </div>
+
+      <!-- Saisie séquentielle (Accord / Silence + Temps) -> Génération normalisée -->
+      <div class="sequence-builder-box space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs font-extrabold text-stone-900">Saisie séquentielle &amp; Grille normalisée (Schéma v2)</span>
+              <div class="seq-info-wrap" id="seqInfoWrap">
+                <button
+                  type="button"
+                  id="seqInfoBtn"
+                  class="seq-info-btn"
+                  aria-expanded="false"
+                  aria-controls="seqInfoBubble"
+                  aria-label="Aide sur la syntaxe de saisie séquentielle"
+                >i</button>
+                <div id="seqInfoBubble" class="seq-info-bubble" role="tooltip">
+                  <strong>Saisie rapide au clavier :</strong><br />
+                  • Un accord : <code>Am7</code> + champ <em>Temps</em><br />
+                  • Lot séparé par <code>;</code>, <code>|</code> ou retour ligne : <code>C,2;D,1;A,1</code><br />
+                  • Silences : champ vide, <code>silence,2</code>, <code>R,1</code> ou <code>,2</code>
+                </div>
+              </div>
+            </div>
+            <p class="text-[11px] text-stone-500">Ajoutez chaque accord ou un silence avec sa durée, puis générez la grille en préservant mesures, silences et sections.</p>
+          </div>
+          <span id="sequenceSummaryBadge" class="px-2.5 py-1 rounded-lg bg-stone-100 text-stone-700 text-xs font-bold">
+            0 événement · 0 temps (0 mes.)
+          </span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <input id="seqChordInput" type="text" placeholder="Ex: C,2;D,1;A,1 ou Am7 (vide = silence)" class="touch-input w-48 rounded-xl border border-stone-300 bg-white px-3 py-1.5 text-xs font-bold text-stone-900 focus:border-amber-500" />
+          <label for="seqBeatsInput" class="text-xs font-bold text-stone-600">Temps :</label>
+          <input id="seqBeatsInput" type="number" min="1" max="32" value="4" class="touch-input w-20 rounded-xl border border-stone-300 bg-white px-2.5 py-1.5 text-xs font-bold text-stone-900 focus:border-amber-500" />
+          <button id="addSeqItemBtn" type="button" class="touch-btn px-3 rounded-xl bg-stone-800 text-white text-xs font-bold transition">
+            + Ajouter accord
+          </button>
+          <button id="addSeqRestBtn" type="button" class="touch-btn px-3 rounded-xl border border-stone-300 bg-white text-stone-700 text-xs font-bold transition">
+            + Silence
+          </button>
+          <button id="generateNormalizedGridBtn" type="button" class="touch-btn px-3.5 rounded-xl bg-indigo-600 text-white text-xs font-bold transition shadow-sm">
+            Générer la grille normalisée
+          </button>
+          <button id="loadFromGridBtn" type="button" class="touch-btn px-3 rounded-xl border border-stone-300 bg-white text-xs font-semibold text-stone-700 transition">
+            Importer grille actuelle
+          </button>
+          <button id="clearSeqBtn" type="button" class="touch-btn px-3 rounded-xl border border-stone-300 bg-white text-xs font-semibold text-stone-700 transition">
+            Vider liste
+          </button>
+        </div>
+
+        <div id="sequenceTokensList" class="sequence-tokens-list"></div>
+      </div>
+
+      <!-- Édition de la mesure sélectionnée, modulation et ajout de cadre texte -->
+      <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-stone-100">
+        <span id="selectedMeasureBadge" class="px-2.5 py-1.5 rounded-lg bg-amber-100 text-amber-900 text-xs font-extrabold">Mesure 1 · T1</span>
+
+        <input id="chordInput" type="text" placeholder="Accord (ex: Am7, D7b9, Gmaj7)..." class="touch-input w-44 rounded-xl border border-stone-300 bg-stone-50 px-3 py-1.5 text-xs font-bold text-stone-900 focus:bg-white focus:border-amber-500" />
+
+        <select id="divisionModeSelect" class="touch-input rounded-xl border border-stone-300 bg-stone-50 px-2.5 py-1.5 text-xs font-semibold text-stone-700"></select>
+
+        <button id="toggleRepeatBtn" type="button" class="touch-btn px-3 rounded-xl border border-stone-300 bg-stone-50 text-xs font-bold text-stone-700">
+          % Répéter
+        </button>
+
+        <select id="sectionSelect" class="touch-input rounded-xl border border-stone-300 bg-stone-50 px-2.5 py-1.5 text-xs font-semibold text-stone-700">
+          <option value="">Partie : Aucune</option>
+          <option value="A">Partie [A]</option>
+          <option value="B">Partie [B]</option>
+          <option value="C">Partie [C]</option>
+          <option value="Intro">Intro</option>
+          <option value="Outro">Outro</option>
+        </select>
+
+        <select id="measureKeySelect" title="Changer de tonalité à partir de cette mesure" class="touch-input rounded-xl border border-blue-300 bg-blue-50 px-2.5 py-1.5 text-xs font-bold text-blue-900">
+          <option value="">Tonalité : Inchangée</option>
+          <option value="C">Moduler -> Do (C)</option>
+          <option value="Db">Moduler -> Réb (Db)</option>
+          <option value="D">Moduler -> Ré (D)</option>
+          <option value="Eb">Moduler -> Mib (Eb)</option>
+          <option value="E">Moduler -> Mi (E)</option>
+          <option value="F">Moduler -> Fa (F)</option>
+          <option value="F#">Moduler -> Fa# (F#)</option>
+          <option value="G">Moduler -> Sol (G)</option>
+          <option value="Ab">Moduler -> Lab (Ab)</option>
+          <option value="A">Moduler -> La (A)</option>
+          <option value="Bb">Moduler -> Sib (Bb)</option>
+          <option value="B">Moduler -> Si (B)</option>
+        </select>
+
+        <button id="addFreeTextBtn" type="button" class="touch-btn px-3 rounded-xl bg-amber-500 text-white text-xs font-bold transition">
+          + Cadre texte
+        </button>
+
+        <div class="flex items-center gap-1.5 ml-auto">
+          <button id="transposeDownBtn" type="button" class="touch-btn px-3 rounded-xl border border-stone-300 bg-stone-50 text-xs font-bold text-stone-700">-1/2 ton</button>
+          <button id="transposeUpBtn" type="button" class="touch-btn px-3 rounded-xl border border-stone-300 bg-stone-50 text-xs font-bold text-stone-700">+1/2 ton</button>
+          <select id="targetKeySelect" aria-label="Transposer directement vers une tonalité" title="Transposer directement vers une tonalité" class="touch-input rounded-xl border border-stone-300 bg-stone-50 px-2.5 py-1.5 text-xs font-semibold text-stone-700"></select>
+          <select id="repeatModeSelect" class="touch-input rounded-xl border border-stone-300 bg-stone-50 px-2.5 py-1.5 text-xs font-semibold text-stone-700">
+            <option value="auto" selected>Répétitions : Auto</option>
+            <option value="off">Répétitions : Off</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Boutons rapides d'enrichissement d'accord -->
+      <div class="flex flex-wrap items-center gap-1.5">
+        <span class="text-[11px] font-bold text-stone-400 mr-1">Enrichir :</span>
+        <button type="button" data-suffix="m" class="quick-chord-btn rounded-lg bg-stone-100 text-xs font-bold text-stone-700">m</button>
+        <button type="button" data-suffix="7" class="quick-chord-btn rounded-lg bg-stone-100 text-xs font-bold text-stone-700">7</button>
+        <button type="button" data-suffix="m7" class="quick-chord-btn rounded-lg bg-stone-100 text-xs font-bold text-stone-700">m7</button>
+        <button type="button" data-suffix="maj7" class="quick-chord-btn rounded-lg bg-stone-100 text-xs font-bold text-stone-700">maj7</button>
+        <button type="button" data-suffix="m7b5" class="quick-chord-btn rounded-lg bg-stone-100 text-xs font-bold text-stone-700">m7b5</button>
+        <button type="button" data-suffix="dim7" class="quick-chord-btn rounded-lg bg-stone-100 text-xs font-bold text-stone-700">dim7</button>
+        <button type="button" data-suffix="6" class="quick-chord-btn rounded-lg bg-stone-100 text-xs font-bold text-stone-700">6</button>
+        <button type="button" data-suffix="9" class="quick-chord-btn rounded-lg bg-stone-100 text-xs font-bold text-stone-700">9</button>
+        <button type="button" data-suffix="7#9" class="quick-chord-btn rounded-lg bg-stone-100 text-xs font-bold text-stone-700">7#9</button>
+        <button type="button" data-suffix="7b9" class="quick-chord-btn rounded-lg bg-stone-100 text-xs font-bold text-stone-700">7b9</button>
+		<button type="button" data-suffix="add2" class="quick-chord-btn rounded-lg bg-stone-100 text-xs font-bold text-stone-700">add2</button>
+		<button type="button" data-suffix="add9" class="quick-chord-btn rounded-lg bg-stone-100 text-xs font-bold text-stone-700">add9</button>
+		<button type="button" data-suffix="sus4" class="quick-chord-btn rounded-lg bg-stone-100 text-xs font-bold text-stone-700">sus4</button>
+		<button type="button" data-suffix="6/9" class="quick-chord-btn rounded-lg bg-stone-100 text-xs font-bold text-stone-700">6/9</button>
+<button type="button" data-suffix="sus2" class="quick-chord-btn rounded-lg bg-stone-100 text-xs font-bold text-stone-700">sus2</button>
+<button type="button" data-suffix="7#5" class="quick-chord-btn rounded-lg bg-stone-100 text-xs font-bold text-stone-700">7#5</button>
+<button type="button" data-suffix="13" class="quick-chord-btn rounded-lg bg-stone-100 text-xs font-bold text-stone-700">13</button>
+<button type="button" data-suffix="5" class="quick-chord-btn rounded-lg bg-stone-100 text-xs font-bold text-stone-700">5</button>
+      </div>
+    </section>
+
+    <!-- Feuille de grille d'accords -->
+    <main id="sheetCaptureArea" class="sheet-container relative bg-white border border-stone-200 rounded-2xl shadow-md p-5 sm:p-8 md:p-10">
+      <header class="mb-6 border-b-2 border-stone-900 pb-4 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div class="space-y-1 flex-1">
+          <input id="songTitleInput" type="text" placeholder="Titre du morceau" class="handwritten-title w-full text-2xl sm:text-3xl font-bold text-stone-900 bg-transparent border-none placeholder:text-stone-300" />
+          <input id="artistInput" type="text" placeholder="Artiste / Compositeur" class="handwritten-title w-full text-base sm:text-lg text-stone-600 bg-transparent border-none placeholder:text-stone-300" />
+        </div>
+        <div class="text-left sm:text-right space-y-1">
+          <div id="meterSummaryBadge" class="inline-block px-3 py-1 rounded-full bg-stone-900 text-white text-xs font-extrabold tracking-wide">
+            4/4 · Ton : C · 120 BPM
+          </div>
+          <div>
+            <input id="creditInput" type="text" placeholder="Arrangement / Note" class="text-xs text-stone-500 bg-transparent border-none text-left sm:text-right placeholder:text-stone-300" />
+          </div>
+        </div>
+      </header>
+
+      <div class="no-print flex items-center justify-end gap-2 mb-2">
+        <label for="measuresPerRowSelect" class="text-xs font-bold text-stone-500">Mesures par ligne</label>
+        <select id="measuresPerRowSelect" class="touch-input rounded-lg border border-stone-300 bg-stone-50 px-2.5 py-1.5 text-xs font-bold text-stone-800" aria-label="Nombre de mesures par ligne">
+          <option value="4">4</option>
+          <option value="6">6</option>
+          <option value="8">8</option>
+          <option value="10">10</option>
+        </select>
+      </div>
+      <div id="chordGrid" class="chord-grid" role="grid" aria-label="Grille d'accords"></div>
+
+      <!-- Calque des cadres de texte en placement libre -->
+      <div id="freeTextLayer" class="pointer-events-none absolute inset-0 overflow-hidden rounded-2xl"></div>
+
+      <footer class="mt-6 pt-3 border-t border-stone-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-stone-500">
+        <input id="footerNoteInput" type="text" placeholder="Remarque ou doigté..." class="handwritten-title flex-1 w-full bg-transparent border-none text-stone-600 placeholder:text-stone-300" />
+        <div class="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-end">
+          <span id="gridStats" class="font-semibold text-stone-400">16 mesures</span>
+          <input id="copyrightInput" type="text" class="handwritten-title text-right font-bold text-stone-600 bg-transparent border-none w-48" />
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <div id="capoAdvice" class="no-print" aria-live="polite"></div>
+
+  <!-- Pied de page applicatif -->
+  <footer class="no-print py-4 text-center text-xs font-semibold text-stone-500">
+    2026 © David LEPINOIS · Grille v4
+  </footer>
+
+  <dialog id="libraryDialog" class="v3-dialog no-print" aria-labelledby="libTitle">
+    <div class="v3-dlg-head"><h2 id="libTitle">Mes grilles</h2><button type="button" id="libClose" class="touch-btn v3-btn">Fermer</button></div>
+    <div class="v3-row">
+      <button type="button" id="libSaveBtn" class="touch-btn v3-btn">Enregistrer la grille actuelle</button>
+      <button type="button" id="libSaveNewBtn" class="touch-btn v3-btn">Enregistrer comme nouvelle</button>
+      <button type="button" id="libNewBtn" class="touch-btn v3-btn">Nouvelle grille vide</button>
+      <button type="button" id="libExportAllBtn" class="touch-btn v3-btn">Exporter tout (JSON)</button>
+      <button type="button" id="libImportBtn" class="touch-btn v3-btn">Importer (JSON)</button>
+      <button type="button" id="libUndoImportBtn" class="touch-btn v3-btn v3-danger" hidden>Annuler le dernier import</button>
+    </div>
+    <p class="v3-note" id="libInfo"></p>
+    <div class="v3-list" id="libList"></div>
+    <input type="file" id="libFileInput" accept="application/json,.json" hidden />
+  </dialog>
+  <dialog id="v3Confirm" class="v3-dialog no-print"><p id="v3Msg" style="margin-top:0"></p><div class="v3-row" id="v3Btns" style="justify-content:flex-end"></div></dialog>
+  <div id="toast" class="toast-banner" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const STORAGE_KEY = 'grille_accords_offline_v1';
+      const SCHEMA_VERSION = 2;
+      const MAX_MEASURES = 128;
+      const MAX_SEQUENCE_EVENTS = 4096;
+
+      const CHROMATIC_SHARP = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+      const CHROMATIC_FLAT = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'];
+      const ROOT_NOTES = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
+      const QUALITIES = ['', 'm', '7', 'm7', 'maj7', 'm7b5', 'dim7', '6', '6/9', '9', 'add2', 'add9', 'sus2', 'sus4', '7#9', '7b9', '7#5', '13', '5'];
+      const FLAT_KEYS = ['F', 'Bb', 'Eb', 'Ab', 'Db', 'Gb', 'Dm', 'Gm', 'Cm', 'Fm', 'Bbm', 'Ebm'];
+
+      const KEY_SCALES = {
+        'C':  ['Cmaj7', 'Dm7', 'Em7', 'Fmaj7', 'G7', 'Am7', 'Bm7b5'],
+        'Db': ['Dbmaj7', 'Ebm7', 'Fm7', 'Gbmaj7', 'Ab7', 'Bbm7', 'Cm7b5'],
+        'D':  ['Dmaj7', 'Em7', 'F#m7', 'Gmaj7', 'A7', 'Bm7', 'C#m7b5'],
+        'Eb': ['Ebmaj7', 'Fm7', 'Gm7', 'Abmaj7', 'Bb7', 'Cm7', 'Dm7b5'],
+        'E':  ['Emaj7', 'F#m7', 'G#m7', 'Amaj7', 'B7', 'C#m7', 'D#m7b5'],
+        'F':  ['Fmaj7', 'Gm7', 'Am7', 'Bbmaj7', 'C7', 'Dm7', 'Em7b5'],
+        'F#': ['F#maj7', 'G#m7', 'A#m7', 'Bmaj7', 'C#7', 'D#m7', 'E#m7b5'],
+        'G':  ['Gmaj7', 'Am7', 'Bm7', 'Cmaj7', 'D7', 'Em7', 'F#m7b5'],
+        'Ab': ['Abmaj7', 'Bbm7', 'Cm7', 'Dbmaj7', 'Eb7', 'Fm7', 'Gm7b5'],
+        'A':  ['Amaj7', 'Bm7', 'C#m7', 'Dmaj7', 'E7', 'F#m7', 'G#m7b5'],
+        'Bb': ['Bbmaj7', 'Cm7', 'Dm7', 'Ebmaj7', 'F7', 'Gm7', 'Am7b5'],
+        'B':  ['Bmaj7', 'C#m7', 'D#m7', 'Emaj7', 'F#7', 'G#m7', 'A#m7b5']
+      };
+
+      /* =====================================================================
+         1. NORMALISATION MUSICALE SANS PERTE (Section 2.1)
+         ===================================================================== */
+      
+function normalizeMeasureList(rawMeasures, beatsPerBar) {
+  const n = Math.max(2, Math.min(12, parseInt(beatsPerBar, 10) || 4));
+
+  if (!Array.isArray(rawMeasures) || rawMeasures.length === 0) {
+    return [];
+  }
+
+  const resultBars = [];
+
+  // Événements reportés sur la mesure suivante.
+  let carryEvents = [];
+
+  // Métadonnées associées aux événements reportés.
+  let carrySection = '';
+  let carryKeyChange = '';
+
+  for (let i = 0; i < rawMeasures.length && resultBars.length < MAX_MEASURES; i++) {
+    const raw = rawMeasures[i] || {};
+
+    const rawChords = Array.isArray(raw.chords) && raw.chords.length > 0
+      ? raw.chords.map(c =>
+          c === undefined || c === null ? '' : String(c).trim()
+        )
+      : [''];
+
+    let rawDurations =
+      Array.isArray(raw.durations) &&
+      raw.durations.length === rawChords.length
+        ? raw.durations.map(d => Math.max(1, parseInt(d, 10) || 1))
+        : null;
+
+    // Si les durées sont absentes ou invalides,
+    // répartir les temps entre les événements.
+    if (!rawDurations) {
+      const base = Math.max(1, Math.floor(n / rawChords.length));
+
+      rawDurations = rawChords.map((_, idx) =>
+        idx === rawChords.length - 1
+          ? Math.max(1, n - base * (rawChords.length - 1))
+          : base
+      );
+    }
+
+    // Les événements reportés passent avant ceux
+    // de la mesure actuellement traitée.
+    const currentEvents = [
+      ...carryEvents,
+      ...rawChords.map((chord, idx) => ({
+        chord,
+        duration: rawDurations[idx]
+      }))
+    ];
+
+    const barSection =
+      (raw.section ? String(raw.section) : '') || carrySection;
+
+    const barKeyChange =
+      (raw.keyChange ? String(raw.keyChange) : '') || carryKeyChange;
+
+    const barManualRepeat = Boolean(raw.manualRepeat);
+
+    carryEvents = [];
+    carrySection = '';
+    carryKeyChange = '';
+
+    let usedBeats = 0;
+
+    const barChords = [];
+    const barDurations = [];
+
+    // Construire la mesure en découpant les événements
+    // qui dépassent la capacité restante.
+    for (let eIdx = 0; eIdx < currentEvents.length; eIdx++) {
+      const ev = currentEvents[eIdx];
+
+      let remaining = Math.max(1, parseInt(ev.duration, 10) || 1);
+
+      while (remaining > 0 && usedBeats < n) {
+        const available = n - usedBeats;
+        const take = Math.min(available, remaining);
+
+        barChords.push(ev.chord);
+        barDurations.push(take);
+
+        usedBeats += take;
+        remaining -= take;
+      }
+
+      // Si l'événement n'a pas été entièrement consommé,
+      // reporter uniquement sa durée restante.
+      if (remaining > 0) {
+        carryEvents.push({
+          chord: ev.chord,
+          duration: remaining
+        });
+
+        // Reporter également tous les événements suivants.
+        for (let rem = eIdx + 1; rem < currentEvents.length; rem++) {
+          carryEvents.push({
+            chord: currentEvents[rem].chord,
+            duration: currentEvents[rem].duration
+          });
+        }
+
+        // Les informations de section et de tonalité
+        // suivent la continuation musicale.
+        carrySection = barSection;
+        carryKeyChange = barKeyChange;
+
+        break;
+      }
+    }
+
+    // Compléter par un silence uniquement si les événements
+    // de cette mesure sont terminés et qu'il reste du temps.
+    if (usedBeats < n) {
+      const remainingBeats = n - usedBeats;
+
+      if (barChords.length > 0 && barChords[barChords.length - 1] === '') {
+        barDurations[barDurations.length - 1] += remainingBeats;
+      } else {
+        barChords.push('');
+        barDurations.push(remainingBeats);
+      }
+    }
+
+    resultBars.push({
+      chords: barChords,
+      durations: barDurations,
+      manualRepeat: barManualRepeat,
+      section: barSection,
+      keyChange: barKeyChange,
+      displayMode: raw.displayMode ? String(raw.displayMode) : ''
+    });
+  }
+
+  // Traiter les événements restants après la dernière
+  // mesure source, sans perdre leurs durées.
+  while (carryEvents.length > 0 && resultBars.length < MAX_MEASURES) {
+    let usedBeats = 0;
+
+    const barChords = [];
+    const barDurations = [];
+    const nextCarry = [];
+
+    for (let eIdx = 0; eIdx < carryEvents.length; eIdx++) {
+      const ev = carryEvents[eIdx];
+
+      let remaining = Math.max(1, parseInt(ev.duration, 10) || 1);
+
+      while (remaining > 0 && usedBeats < n) {
+        const available = n - usedBeats;
+        const take = Math.min(available, remaining);
+
+        barChords.push(ev.chord);
+        barDurations.push(take);
+
+        usedBeats += take;
+        remaining -= take;
+      }
+
+      if (remaining > 0) {
+        nextCarry.push({
+          chord: ev.chord,
+          duration: remaining
+        });
+
+        for (let rem = eIdx + 1; rem < carryEvents.length; rem++) {
+          nextCarry.push({
+            chord: carryEvents[rem].chord,
+            duration: carryEvents[rem].duration
+          });
+        }
+
+        break;
+      }
+    }
+
+    // Silence de complément uniquement si nécessaire.
+    if (usedBeats < n) {
+      const remainingBeats = n - usedBeats;
+
+      if (barChords.length > 0 && barChords[barChords.length - 1] === '') {
+        barDurations[barDurations.length - 1] += remainingBeats;
+      } else {
+        barChords.push('');
+        barDurations.push(remainingBeats);
+      }
+    }
+
+    resultBars.push({
+      chords: barChords,
+      durations: barDurations,
+      manualRepeat: false,
+      section: carrySection,
+      keyChange: carryKeyChange,
+      displayMode: ''
+    });
+
+    carryEvents = nextCarry;
+  }
+
+  return resultBars;
+}
+
+
+      function normalizeMeasureObj(raw, beatsPerBar) {
+        const list = normalizeMeasureList([raw], beatsPerBar);
+        return list[0] || {
+          chords: [''],
+          durations: [Math.max(2, Math.min(12, parseInt(beatsPerBar, 10) || 4))],
+          manualRepeat: false,
+          section: '',
+          keyChange: '',
+          displayMode: ''
+        };
+      }
+
+      const state = {
+        schemaVersion: SCHEMA_VERSION,
+        title: '',
+        artist: '',
+        credit: '',
+        footerNote: '',
+        copyright: '2026 © David LEPINOIS',
+        beatsPerBar: 4,
+        timeSignature: '4/4',
+        key: 'C',
+        repeatMode: 'auto',
+        tempo: 120,
+        selectedIndex: 0,
+        selectedSlotIndex: 0,
+        selectedFreeTextId: null,
+        isPlaying: false,
+        playMeasureIndex: -1,
+        playSlotIndex: -1,
+        measures: Array.from({ length: 16 }, () => normalizeMeasureObj({ chords: [''], durations: [4] }, 4)),
+        freeTexts: [],
+        chordSequence: []
+      };
+
+      let measuresPerRow = 4;
+
+      const els = {
+        measuresPerRowSelect: document.getElementById('measuresPerRowSelect'),
+        panelTitleInput: document.getElementById('panelTitleInput'),
+        panelArtistInput: document.getElementById('panelArtistInput'),
+        panelCopyrightInput: document.getElementById('panelCopyrightInput'),
+        songTitleInput: document.getElementById('songTitleInput'),
+        artistInput: document.getElementById('artistInput'),
+        creditInput: document.getElementById('creditInput'),
+        footerNoteInput: document.getElementById('footerNoteInput'),
+        copyrightInput: document.getElementById('copyrightInput'),
+        meterSummaryBadge: document.getElementById('meterSummaryBadge'),
+        chordGrid: document.getElementById('chordGrid'),
+        freeTextLayer: document.getElementById('freeTextLayer'),
+        sheetCaptureArea: document.getElementById('sheetCaptureArea'),
+        gridStats: document.getElementById('gridStats'),
+        presetSelect: document.getElementById('presetSelect'),
+        measuresCountInput: document.getElementById('measuresCountInput'),
+        add4BarsBtn: document.getElementById('add4BarsBtn'),
+        add8BarsBtn: document.getElementById('add8BarsBtn'),
+        add16BarsBtn: document.getElementById('add16BarsBtn'),
+        timeSignatureSelect: document.getElementById('timeSignatureSelect'),
+        beatsPerBarInput: document.getElementById('beatsPerBarInput'),
+        keySelect: document.getElementById('keySelect'),
+        transposeDownBtn: document.getElementById('transposeDownBtn'),
+        transposeUpBtn: document.getElementById('transposeUpBtn'),
+        repeatModeSelect: document.getElementById('repeatModeSelect'),
+        tempoInput: document.getElementById('tempoInput'),
+        tempoLabel: document.getElementById('tempoLabel'),
+        seqChordInput: document.getElementById('seqChordInput'),
+        seqBeatsInput: document.getElementById('seqBeatsInput'),
+        addSeqItemBtn: document.getElementById('addSeqItemBtn'),
+        addSeqRestBtn: document.getElementById('addSeqRestBtn'),
+        generateNormalizedGridBtn: document.getElementById('generateNormalizedGridBtn'),
+        loadFromGridBtn: document.getElementById('loadFromGridBtn'),
+        clearSeqBtn: document.getElementById('clearSeqBtn'),
+        sequenceTokensList: document.getElementById('sequenceTokensList'),
+        sequenceSummaryBadge: document.getElementById('sequenceSummaryBadge'),
+        selectedMeasureBadge: document.getElementById('selectedMeasureBadge'),
+        divisionModeSelect: document.getElementById('divisionModeSelect'),
+        chordInput: document.getElementById('chordInput'),
+        toggleRepeatBtn: document.getElementById('toggleRepeatBtn'),
+        sectionSelect: document.getElementById('sectionSelect'),
+        measureKeySelect: document.getElementById('measureKeySelect'),
+        addFreeTextBtn: document.getElementById('addFreeTextBtn'),
+        playStopBtn: document.getElementById('playStopBtn'),
+        playStopLabel: document.getElementById('playStopLabel'),
+        exportPngBtn: document.getElementById('exportPngBtn'),
+        exportPdfBtn: document.getElementById('exportPdfBtn'),
+        copyTextBtn: document.getElementById('copyTextBtn'),
+        printBtn: document.getElementById('printBtn'),
+        toast: document.getElementById('toast')
+      };
+
+      let cellPool = [];
+      let openMenuMeasureIndex = -1;
+      let floatingPopMenu = null;
+      let audioCtx = null;
+      let playbackTimer = null;
+      let saveDebounceTimer = null;
+
+      function showToast(message, durationMs) {
+        if (!els.toast) return;
+        els.toast.textContent = message;
+        els.toast.classList.add('show');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => {
+          els.toast.classList.remove('show');
+        }, durationMs || 2400);
+      }
+
+      /* =====================================================================
+         5. SAUVEGARDE LOCALE VERSIONNÉE ET SÉCURISÉE (Sections 5.1 & 5.2)
+         ===================================================================== */
+      function buildPersistPayload() {
+        return {
+          schemaVersion: SCHEMA_VERSION,
+          savedAt: new Date().toISOString(),
+          title: state.title,
+          artist: state.artist,
+          credit: state.credit,
+          footerNote: state.footerNote,
+          copyright: state.copyright,
+          beatsPerBar: state.beatsPerBar,
+          timeSignature: state.timeSignature,
+          key: state.key,
+          repeatMode: state.repeatMode,
+          tempo: state.tempo,
+          measures: state.measures.slice(0, MAX_MEASURES),
+          freeTexts: state.freeTexts,
+          chordSequence: state.chordSequence.slice(0, MAX_SEQUENCE_EVENTS)
+        };
+      }
+
+      function saveStateImmediate() {
+        try {
+          if (saveDebounceTimer) {
+            clearTimeout(saveDebounceTimer);
+            saveDebounceTimer = null;
+          }
+          const payload = buildPersistPayload();
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+        } catch (err) {
+          showToast('Attention : sauvegarde locale impossible (stockage saturé ou bloqué)', 3500);
+        }
+      }
+
+      function commitDiscreteAction(options) {
+        const opts = options || {};
+        if (opts.clearDivisionSourceIndex !== undefined) {
+          const m = state.measures[opts.clearDivisionSourceIndex];
+          if (m) delete m._divisionSource;
+        }
+        saveStateImmediate();
+        afterChange();
+      }
+
+      function saveStateToLocal() {
+        if (saveDebounceTimer) {
+          clearTimeout(saveDebounceTimer);
+        }
+        saveDebounceTimer = setTimeout(() => {
+          saveStateImmediate();
+          afterChange();
+        }, 250);
+      }
+
+      function loadStateFromLocal() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const saved = JSON.parse(raw);
+          if (!saved || typeof saved !== 'object') return;
+
+          if (typeof saved.title === 'string') state.title = saved.title;
+          if (typeof saved.artist === 'string') state.artist = saved.artist;
+          if (typeof saved.credit === 'string') state.credit = saved.credit;
+          if (typeof saved.footerNote === 'string') state.footerNote = saved.footerNote;
+          if (typeof saved.copyright === 'string') state.copyright = saved.copyright;
+          if (typeof saved.timeSignature === 'string') state.timeSignature = saved.timeSignature;
+          if (typeof saved.key === 'string') state.key = saved.key;
+          if (typeof saved.repeatMode === 'string') state.repeatMode = saved.repeatMode;
+          if (typeof saved.tempo === 'number') state.tempo = Math.max(40, Math.min(260, saved.tempo));
+          if (typeof saved.beatsPerBar === 'number') {
+            state.beatsPerBar = Math.max(2, Math.min(12, saved.beatsPerBar));
+          }
+          if (Array.isArray(saved.measures) && saved.measures.length > 0) {
+            state.measures = normalizeMeasureList(saved.measures.slice(0, MAX_MEASURES), state.beatsPerBar);
+          }
+          if (Array.isArray(saved.freeTexts)) {
+            state.freeTexts = saved.freeTexts.filter((ft) => ft && typeof ft.id === 'string');
+          }
+          if (Array.isArray(saved.chordSequence)) {
+            // Préserver aussi les silences (chord === '') dans le schéma v2 et migrer v1
+            state.chordSequence = saved.chordSequence
+              .filter((item) => item && typeof item === 'object')
+              .slice(0, MAX_SEQUENCE_EVENTS)
+              .map((item) => ({
+                chord: item.chord === undefined || item.chord === null ? '' : String(item.chord).trim(),
+                beats: Math.max(1, parseInt(item.beats, 10) || 1),
+                measureIndex: typeof item.measureIndex === 'number' ? item.measureIndex : undefined,
+                section: item.section ? String(item.section) : '',
+                keyChange: item.keyChange ? String(item.keyChange) : '',
+                manualRepeat: Boolean(item.manualRepeat)
+              }));
+          }
+          state.schemaVersion = SCHEMA_VERSION;
+        } catch (_err) {
+          showToast('Erreur lors de la récupération de la sauvegarde locale', 3000);
+        }
+      }
+
+      window.addEventListener('pagehide', saveStateImmediate);
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') {
+          saveStateImmediate();
+        }
+      });
+
+      /* =====================================================================
+         2.3 & 2.4. SÉQUENCE VERSIONNÉE, IMPORTATION ET GÉNÉRATION NORMALISÉE
+         ===================================================================== */
+      function renderSequenceBuilder() {
+        if (!els.sequenceTokensList) return;
+        const n = Math.max(2, Math.min(12, parseInt(state.beatsPerBar, 10) || 4));
+        const totalBeats = state.chordSequence.reduce((acc, item) => acc + (parseInt(item.beats, 10) || 1), 0);
+
+        let estBars = 0;
+        const hasMeasureIndices = state.chordSequence.some((item) => typeof item.measureIndex === 'number');
+        if (state.chordSequence.length > 0) {
+          if (hasMeasureIndices) {
+            const maxIdx = state.chordSequence.reduce(
+              (mx, item) => (typeof item.measureIndex === 'number' ? Math.max(mx, item.measureIndex) : mx),
+              0
+            );
+            estBars = maxIdx + 1;
+          } else {
+            estBars = Math.ceil(totalBeats / n);
+          }
+        }
+
+        if (els.sequenceSummaryBadge) {
+          els.sequenceSummaryBadge.textContent = `${state.chordSequence.length} événement${state.chordSequence.length > 1 ? 's' : ''} · ${totalBeats} temps (${estBars} mes.)`;
+        }
+
+        els.sequenceTokensList.innerHTML = '';
+        if (state.chordSequence.length === 0) {
+          const emptyHint = document.createElement('span');
+          emptyHint.className = 'text-xs text-stone-400';
+          emptyHint.textContent = 'Aucun événement dans la séquence. Ajoutez un accord (ou laissez vide pour un silence) et cliquez sur "+ Ajouter accord".';
+          els.sequenceTokensList.appendChild(emptyHint);
+          return;
+        }
+
+        state.chordSequence.forEach((item, idx) => {
+          const isRest = !item.chord;
+          const chip = document.createElement('div');
+          chip.className = 'sequence-token-chip' + (isRest ? ' is-rest-chip' : '');
+
+          const label = document.createElement('span');
+          label.textContent = `${idx + 1}. ${isRest ? 'Silence' : item.chord}`;
+          chip.appendChild(label);
+
+          const beatBadge = document.createElement('span');
+          beatBadge.className = 'beat-pill';
+          beatBadge.textContent = `${item.beats}t`;
+          chip.appendChild(beatBadge);
+
+          if (item.section) {
+            const secSpan = document.createElement('span');
+            secSpan.className = 'meta-pill';
+            secSpan.textContent = `[${item.section}]`;
+            chip.appendChild(secSpan);
+          }
+
+          if (item.keyChange) {
+            const keySpan = document.createElement('span');
+            keySpan.className = 'meta-pill';
+            keySpan.textContent = `Ton:${item.keyChange}`;
+            chip.appendChild(keySpan);
+          }
+
+          const rmBtn = document.createElement('button');
+          rmBtn.type = 'button';
+          rmBtn.title = 'Retirer cet événement';
+          rmBtn.setAttribute('aria-label', 'Retirer cet événement');
+          rmBtn.textContent = '×';
+          rmBtn.addEventListener('click', () => {
+            state.chordSequence.splice(idx, 1);
+            if (state.chordSequence.some((it) => typeof it.measureIndex === 'number')) {
+              const bpb = Math.max(2, Math.min(12, parseInt(state.beatsPerBar, 10) || 4));
+              let curBar = 0, curBeats = 0;
+              state.chordSequence.forEach((it) => {
+                it.measureIndex = curBar;
+                curBeats += Math.max(1, parseInt(it.beats, 10) || 1);
+                while (curBeats >= bpb) { curBeats -= bpb; curBar += 1; }
+              });
+            }
+            renderSequenceBuilder();
+            commitDiscreteAction();
+          });
+          chip.appendChild(rmBtn);
+
+          els.sequenceTokensList.appendChild(chip);
+        });
+      }
+
+      function parseSequenceBatch(inputStr, fallbackBeats) {
+        const raw = String(inputStr || '').trim();
+        if (!raw) return null;
+
+        const hasBatchSep = /[;\n\r|]/.test(raw);
+        const parts = hasBatchSep ? raw.split(/[;\n\r|]+/) : [raw];
+        const parsed = [];
+
+        for (const part of parts) {
+          const token = part.trim();
+          if (!token) continue;
+
+          let chord = token;
+          let beats = fallbackBeats;
+
+          const m = token.match(/^(.*?)\s*[,:]\s*(\d{1,2})$/) || token.match(/^(silence|sil|rest|r|pause|n\.?c\.?)\s+(\d{1,2})$/i);
+          if (m) {
+            chord = m[1].trim();
+            beats = Math.max(1, Math.min(64, parseInt(m[2], 10) || fallbackBeats));
+          }
+
+          if (/^(silence|sil|rest|r|pause|n\.?c\.?|\-|x)$/i.test(chord)) {
+            chord = '';
+          }
+
+          parsed.push({
+            chord,
+            beats,
+            section: '',
+            keyChange: '',
+            manualRepeat: false
+          });
+        }
+
+        return parsed.length ? parsed : null;
+      }
+
+      function addSequenceItem(forceRest) {
+        if (state.chordSequence.length >= MAX_SEQUENCE_EVENTS) {
+          showToast(`Limite atteinte (${MAX_SEQUENCE_EVENTS} événements maximum)`);
+          return;
+        }
+        const rawChordVal = els.seqChordInput ? String(els.seqChordInput.value || '').trim() : '';
+        const beatsVal = els.seqBeatsInput ? Math.max(1, Math.min(64, parseInt(els.seqBeatsInput.value, 10) || 1)) : 1;
+
+        if (!forceRest && (/[;,|\n\r]/.test(rawChordVal) || /^[^,]*,\s*\d+$/.test(rawChordVal))) {
+          const batch = parseSequenceBatch(rawChordVal, beatsVal);
+          if (batch && batch.length) {
+            const room = MAX_SEQUENCE_EVENTS - state.chordSequence.length;
+            const toAdd = batch.slice(0, room);
+            state.chordSequence.push(...toAdd);
+            if (els.seqChordInput) {
+              els.seqChordInput.value = '';
+              els.seqChordInput.focus();
+            }
+            renderSequenceBuilder();
+            saveStateToLocal();
+            showToast(`${toAdd.length} événement(s) ajouté(s) à la séquence`);
+            return;
+          }
+        }
+
+        const chordVal = forceRest ? '' : rawChordVal;
+        state.chordSequence.push({
+          chord: chordVal,
+          beats: beatsVal,
+          section: '',
+          keyChange: '',
+          manualRepeat: false
+        });
+
+        if (els.seqChordInput) {
+          els.seqChordInput.value = '';
+          els.seqChordInput.focus();
+        }
+        renderSequenceBuilder();
+        saveStateToLocal();
+      }
+
+      function buildNormalizedMeasuresFromSequence(sequence, beatsPerBar) {
+        const n = Math.max(2, Math.min(12, parseInt(beatsPerBar, 10) || 4));
+        if (!Array.isArray(sequence) || sequence.length === 0) {
+          return [];
+        }
+
+        const hasMeasureIndices = sequence.some((item) => typeof item.measureIndex === 'number');
+
+        if (hasMeasureIndices) {
+          // Préserver fidèlement les frontières de mesures, sections, modulations et répétitions
+          const grouped = new Map();
+          let fallbackMeasureIdx = 0;
+
+          sequence.forEach((item) => {
+            const mIdx = typeof item.measureIndex === 'number' ? Math.max(0, Math.floor(item.measureIndex)) : fallbackMeasureIdx;
+            fallbackMeasureIdx = mIdx;
+            if (!grouped.has(mIdx)) {
+              grouped.set(mIdx, {
+                chords: [],
+                durations: [],
+                section: '',
+                keyChange: '',
+                manualRepeat: false
+              });
+            }
+            const bucket = grouped.get(mIdx);
+            bucket.chords.push(item.chord === undefined || item.chord === null ? '' : String(item.chord).trim());
+            bucket.durations.push(Math.max(1, parseInt(item.beats, 10) || 1));
+            if (item.section && !bucket.section) bucket.section = String(item.section);
+            if (item.keyChange && !bucket.keyChange) bucket.keyChange = String(item.keyChange);
+            if (item.manualRepeat) bucket.manualRepeat = true;
+          });
+
+          const sortedIndices = Array.from(grouped.keys()).sort((a, b) => a - b);
+          const rawBars = [];
+          let expectedIdx = 0;
+
+          sortedIndices.forEach((mIdx) => {
+            while (expectedIdx < mIdx && rawBars.length < MAX_MEASURES) {
+              rawBars.push({ chords: [''], durations: [n], section: '', keyChange: '', manualRepeat: false });
+              expectedIdx += 1;
+            }
+            if (rawBars.length < MAX_MEASURES) {
+              rawBars.push(grouped.get(mIdx));
+              expectedIdx = mIdx + 1;
+            }
+          });
+
+          return normalizeMeasureList(rawBars, n);
+        }
+
+        // Flux chronologique linéaire (séquences saisies manuellement ou anciennes sauvegardes sans measureIndex)
+        const bars = [];
+        let curChords = [];
+        let curDurs = [];
+        let usedBeats = 0;
+        let curSection = '';
+        let curKeyChange = '';
+        let curManualRepeat = false;
+
+        const flushBar = () => {
+          if (usedBeats < n) {
+            const rem = n - usedBeats;
+            if (curChords.length > 0 && curChords[curChords.length - 1] === '') {
+              curDurs[curDurs.length - 1] += rem;
+            } else {
+              curChords.push('');
+              curDurs.push(rem);
+            }
+          }
+          bars.push({
+            chords: curChords,
+            durations: curDurs,
+            section: curSection,
+            keyChange: curKeyChange,
+            manualRepeat: curManualRepeat,
+            displayMode: ''
+          });
+          curChords = [];
+          curDurs = [];
+          usedBeats = 0;
+          curSection = '';
+          curKeyChange = '';
+          curManualRepeat = false;
+        };
+
+        for (let i = 0; i < sequence.length && bars.length < MAX_MEASURES; i++) {
+          const item = sequence[i];
+          const chordName = item && item.chord !== undefined && item.chord !== null ? String(item.chord).trim() : '';
+          let remBeats = Math.max(1, parseInt(item && item.beats, 10) || 1);
+          let itemSection = item && item.section ? String(item.section) : '';
+          let itemKeyChange = item && item.keyChange ? String(item.keyChange) : '';
+          let itemManualRepeat = Boolean(item && item.manualRepeat);
+
+          while (remBeats > 0 && bars.length < MAX_MEASURES) {
+            if (usedBeats === 0) {
+              if (itemSection) { curSection = itemSection; itemSection = ''; }
+              if (itemKeyChange) { curKeyChange = itemKeyChange; itemKeyChange = ''; }
+              if (itemManualRepeat) { curManualRepeat = true; itemManualRepeat = false; }
+            }
+            const space = n - usedBeats;
+            const take = Math.min(space, remBeats);
+            curChords.push(chordName);
+            curDurs.push(take);
+            usedBeats += take;
+            remBeats -= take;
+
+            if (usedBeats === n) {
+              flushBar();
+            }
+          }
+        }
+
+        if (usedBeats > 0 && bars.length < MAX_MEASURES) {
+          flushBar();
+        }
+
+        return bars;
+      }
+
+      function generateNormalizedGrid() {
+        if (!state.chordSequence || state.chordSequence.length === 0) {
+          showToast("Ajoutez d'abord des accords ou des silences et leurs temps");
+          return;
+        }
+        const n = Math.max(2, Math.min(12, parseInt(state.beatsPerBar, 10) || 4));
+        const generated = buildNormalizedMeasuresFromSequence(state.chordSequence, n);
+        if (generated.length === 0) {
+          showToast('Aucun événement valide à générer');
+          return;
+        }
+        state.measures = generated;
+        state.selectedIndex = 0;
+        state.selectedSlotIndex = 0;
+        rebuildGridDOM();
+        syncEditorInputs();
+        commitDiscreteAction();
+        showToast(`Grille normalisée générée (${state.measures.length} mesure${state.measures.length > 1 ? 's' : ''} en ${state.timeSignature})`);
+      }
+
+      
+function importCurrentGridToSequence() {
+  const imported = [];
+  const beatsPerBar = Math.max(
+    2,
+    Math.min(12, parseInt(state.beatsPerBar, 10) || 4)
+  );
+
+  // Vérifier toutes les mesures avant de modifier la séquence.
+  for (let mIdx = 0; mIdx < state.measures.length; mIdx++) {
+    const m = state.measures[mIdx];
+
+    const chords = Array.isArray(m.chords) && m.chords.length > 0
+      ? m.chords
+      : [''];
+
+    let durs;
+
+    if (
+      Array.isArray(m.durations) &&
+      m.durations.length === chords.length
+    ) {
+      durs = m.durations.map((d) => Number(d));
+    } else if (chords.length === 1) {
+      durs = [beatsPerBar];
+    } else {
+      showToast(
+        `Import impossible : durées incohérentes à la mesure ${mIdx + 1}`,
+        4000
+      );
+      return;
+    }
+
+    // Vérifier les durées et le nombre total de temps.
+    const validDurations = durs.every(
+      (d) => Number.isInteger(d) && d > 0
+    );
+
+    const totalDuration = durs.reduce((sum, d) => sum + d, 0);
+
+    if (!validDurations || totalDuration !== beatsPerBar) {
+      showToast(
+        `Import impossible : la mesure ${mIdx + 1} ne contient pas exactement ${beatsPerBar} temps`,
+        4000
+      );
+      return;
+    }
+
+    // Vérifier la limite avant de construire la séquence.
+    if (imported.length + chords.length > MAX_SEQUENCE_EVENTS) {
+      showToast(
+        `Import impossible : limite de ${MAX_SEQUENCE_EVENTS} événements dépassée. Grille inchangée.`,
+        4500
+      );
+      return;
+    }
+
+    // Importer chaque emplacement, y compris les silences.
+    chords.forEach((c, idx) => {
+      imported.push({
+        chord: c === undefined || c === null
+          ? ''
+          : String(c).trim(),
+
+        beats: durs[idx],
+
+        // Chaque événement conserve son numéro de mesure.
+        measureIndex: mIdx,
+
+        // Les informations de structure sont rattachées
+        // au premier événement de chaque mesure.
+        section: idx === 0 && m.section
+          ? String(m.section)
+          : '',
+
+        keyChange: idx === 0 && m.keyChange
+          ? String(m.keyChange)
+          : '',
+
+        manualRepeat: idx === 0
+          ? Boolean(m.manualRepeat)
+          : false
+      });
+    });
+  }
+
+  // Remplacement uniquement après validation complète.
+  state.chordSequence = imported;
+
+  renderSequenceBuilder();
+  saveStateToLocal();
+
+  showToast(
+    `${imported.length} événement(s) importé(s) : accords, silences, durées et mesures conservés`
+  );
+}
+
+
+      /* =====================================================================
+         HARMONIE, FORMATAGE ET TRANSPOSITION (Section 2.5)
+         ===================================================================== */
+      function getEffectiveKeyAtMeasure(measureIndex) {
+        let activeKey = state.key;
+        for (let i = 0; i <= measureIndex && i < state.measures.length; i++) {
+          const mk = state.measures[i] && state.measures[i].keyChange;
+          if (mk) {
+            activeKey = mk;
+          }
+        }
+        return activeKey;
+      }
+
+      function getKeySuggestions(keyName) {
+        return KEY_SCALES[keyName] || KEY_SCALES['C'];
+      }
+
+      function escapeHTML(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function formatChordHTML(chordStr) {
+        const raw = String(chordStr || '').trim();
+        if (!raw) return '';
+        if (raw.indexOf('·') >= 0) return raw.split('·').map((p) => formatChordHTML(p.trim())).join(' · ');
+        if (!CHORD_RE.test(raw)) return escapeHTML(raw);   // texte libre : affiché tel quel
+        const slashParts = raw.split('/');
+        const mainPart = slashParts[0].trim();
+        const bassPart = slashParts.length > 1 ? slashParts.slice(1).join('/').trim() : '';
+
+        const match = mainPart.match(/^([A-G][#b]?)(.*)$/);
+        let mainHtml = escapeHTML(mainPart);
+        if (match) {
+          const root = escapeHTML(match[1]);
+          const qual = match[2] ? `<span class="chord-quality-sup">${escapeHTML(match[2])}</span>` : '';
+          mainHtml = `${root}${qual}`;
+        }
+
+        if (bassPart) {
+          const bassMatch = bassPart.match(/^([A-G][#b]?)(.*)$/);
+          const bassHtml = bassMatch
+            ? `${escapeHTML(bassMatch[1])}${bassMatch[2] ? escapeHTML(bassMatch[2]) : ''}`
+            : escapeHTML(bassPart);
+          return `${mainHtml}<span class="chord-bass-part">/${bassHtml}</span>`;
+        }
+
+        return mainHtml;
+      }
+
+      function splitChordAndBass(chordStr) {
+        const raw = String(chordStr || '').trim();
+        const slashIdx = raw.indexOf('/');
+        if (slashIdx === -1) {
+          return { main: raw, bass: '' };
+        }
+        return {
+          main: raw.slice(0, slashIdx).trim(),
+          bass: raw.slice(slashIdx + 1).trim()
+        };
+      }
+
+      function buildChordWithBass(mainChord, bassNote) {
+        const cleanMain = String(mainChord || '').trim();
+        const cleanBass = String(bassNote || '').trim();
+        if (!cleanMain && !cleanBass) return '';
+        if (!cleanMain) return cleanBass;
+        if (!cleanBass) return cleanMain;
+        return `${cleanMain}/${cleanBass}`;
+      }
+
+      function transposeSingleToken(token, semitones, preferFlats) {
+        const raw = String(token || '').trim();
+        if (!raw) return '';
+        if (!CHORD_RE.test(raw)) return raw;   // texte libre (Fine, Coda, D.S., N.C...) : jamais modifié
+        const { main, bass } = splitChordAndBass(raw);
+        const part = (p) => {
+          const m = p.match(/^([A-G][#b]?)(.*)$/);
+          if (!m) return p;
+          const idx = pcOfRoot(m[1]);
+          if (idx < 0) return p;
+          const next = ((idx + semitones) % 12 + 12) % 12;
+          return (preferFlats ? CHROMATIC_FLAT[next] : CHROMATIC_SHARP[next]) + (m[2] || '');
+        };
+        return buildChordWithBass(part(main), bass ? part(bass) : '');
+      }
+
+      function transposeChordString(chordStr, semitones, targetKey) {
+        const raw = String(chordStr || '').trim();
+        if (!raw) return '';
+        const preferFlats = FLAT_KEYS.includes(targetKey || state.key);
+
+        // Gérer les accords multiples séparés par '·'
+        if (raw.includes('·')) {
+          return raw
+            .split('·')
+            .map((part) => transposeSingleToken(part.trim(), semitones, preferFlats))
+            .join(' · ');
+        }
+
+        return transposeSingleToken(raw, semitones, preferFlats);
+      }
+
+      function transposeKeyName(keyName, semitones) {
+        const clean = String(keyName || '').trim();
+        const m = /^([A-G][#b]?)(m?)$/.exec(clean);
+        if (!m) return clean;
+        const idx = pcOfRoot(m[1]);
+        if (idx < 0) return clean;
+        return (m[2] ? MIN_KEYS : MAJ_KEYS)[((idx + semitones) % 12 + 12) % 12];
+      }
+
+      function transposeAll(semitones) {
+        // 1. Transposer la tonalité générale et déterminer la préférence d'altération
+        const nextGlobalKey = transposeKeyName(state.key, semitones);
+        state.key = nextGlobalKey || state.key;
+
+        // 2. Transposer chaque accord et chaque modulation de la grille
+        state.measures.forEach((m) => {
+          if (m.keyChange) {
+            m.keyChange = transposeKeyName(m.keyChange, semitones);
+          }
+          const activeKey = m.keyChange || state.key;
+          m.chords = (m.chords || []).map((c) => transposeChordString(c, semitones, activeKey));
+        });
+
+        // 3. Transposer également la séquence d'accords
+        if (Array.isArray(state.chordSequence)) {
+          state.chordSequence.forEach((item) => {
+            if (item.keyChange) {
+              item.keyChange = transposeKeyName(item.keyChange, semitones);
+            }
+            const seqKey = item.keyChange || state.key;
+            if (item.chord) {
+              item.chord = transposeChordString(item.chord, semitones, seqKey);
+            }
+          });
+        }
+
+        rebuildGridDOM();
+        renderSequenceBuilder();
+        syncEditorInputs();
+        commitDiscreteAction();
+        showToast(`Transposé ${semitones > 0 ? '+' : ''}${semitones} demi-ton${Math.abs(semitones) > 1 ? 's' : ''} (Ton : ${state.key})`);
+      }
+
+      /* =====================================================================
+         2.6. RECONNAISSANCE STRICTE DES RÉPÉTITIONS
+         ===================================================================== */
+      function shouldShowRepeatSymbol(index) {
+        if (state.repeatMode === 'off') return false;
+        const m = state.measures[index];
+        if (!m) return false;
+        if (m.manualRepeat) return true;
+        if (index === 0) return false;
+        const prev = state.measures[index - 1];
+        if (!prev) return false;
+
+        const cChords = (m.chords || []).map((c) => String(c || '').trim());
+        const pChords = (prev.chords || []).map((c) => String(c || '').trim());
+        const cDurs = Array.isArray(m.durations) ? m.durations : [];
+        const pDurs = Array.isArray(prev.durations) ? prev.durations : [];
+
+        // Ne jamais afficher % pour une mesure entièrement silencieuse
+        if (cChords.every((c) => !c)) return false;
+
+        // Même nombre d'emplacements requis
+        if (cChords.length !== pChords.length || cDurs.length !== pDurs.length) return false;
+
+        // Comparer accords, silences et durées exactes dans l'ordre
+        for (let i = 0; i < cChords.length; i++) {
+          if (cChords[i] !== pChords[i]) return false;
+          if ((parseInt(cDurs[i], 10) || 0) !== (parseInt(pDurs[i], 10) || 0)) return false;
+        }
+        return true;
+      }
+
+      /* =====================================================================
+         2.2. DIVISIONS RYTHMIQUES SANS ALTÉRER LES DONNÉES MUSICALES
+         ===================================================================== */
+      function getDivisionOptionsForBeats(measure, n) {
+        const opts = [
+          { value: 'whole', label: `1 bloc (${n} tps)` },
+          { value: 'per-beat', label: `1 accord / temps (${n})` }
+        ];
+        if (n === 4) {
+          opts.splice(1, 0, { value: 'equal:2', label: '2 accords (diagonale)' });
+          opts.push({ value: 'equal:4', label: '4 accords (croix)' });
+        } else if (n === 3) {
+          opts.splice(1, 0, { value: 'split-last-one', label: '2 tps + 1 tps (diag.)' });
+        } else {
+          for (let d = 2; d <= n; d++) {
+            if (n % d === 0) {
+              opts.push({ value: `equal:${d}`, label: `${d} parts égales` });
+            }
+          }
+        }
+        return opts;
+      }
+
+      function detectCurrentDivisionMode(measure, n) {
+        const durs = measure.durations || [n];
+        if (durs.length === 1) return 'whole';
+        if (n === 4 && durs.length === 2 && durs[0] === 2 && durs[1] === 2) return 'equal:2';
+        if (n === 4 && durs.length === 4 && durs.every((d) => d === 1)) return 'equal:4';
+        if (durs.length === n && durs.every((d) => d === 1)) return 'per-beat';
+        if (n === 3 && durs.length === 2 && durs[0] === 2 && durs[1] === 1) return 'split-last-one';
+        if (durs.every((d) => d === durs[0])) return `equal:${durs.length}`;
+        return 'custom';
+      }
+
+      
+function applyDivisionToMeasure(measure, mode, n) {
+  if (!measure || typeof measure !== 'object') return;
+
+  n = Math.max(2, Math.min(12, parseInt(n, 10) || 4));
+  mode = String(mode || 'whole');
+
+  const currentChords = Array.isArray(measure.chords) && measure.chords.length
+    ? [...measure.chords]
+    : [''];
+  const currentDurs = Array.isArray(measure.durations) &&
+    measure.durations.length === currentChords.length
+      ? measure.durations.map(d => Math.max(1, parseInt(d, 10) || 1))
+      : [n];
+
+  // Garder la chronologie d'origine pendant les changements successifs de division.
+  // Ainsi, passer de 4 cases à 1 puis revenir à 4 restaure les accords initiaux.
+  if (!Array.isArray(measure._divisionSource)) {
+    const source = [];
+    let position = 0;
+    currentChords.forEach((chord, i) => {
+      if (position >= n) return;
+      const duration = Math.min(currentDurs[i] || 1, n - position);
+      source.push({ start: position, end: position + duration, chord: String(chord || '') });
+      position += duration;
+    });
+    if (position < n) source.push({ start: position, end: n, chord: '' });
+    measure._divisionSource = source;
+  }
+
+  let targetDurs = [n];
+  if (mode === 'per-beat') {
+    targetDurs = Array.from({ length: n }, () => 1);
+  } else if (mode === 'split-last-one' && n >= 3) {
+    targetDurs = [n - 1, 1];
+  } else if (mode.startsWith('equal:')) {
+    const parts = Math.max(1, Math.min(n, parseInt(mode.split(':')[1], 10) || 1));
+    const base = Math.floor(n / parts);
+    const remainder = n % parts;
+    targetDurs = Array.from({ length: parts }, (_, i) => base + (i < remainder ? 1 : 0));
+  }
+
+  if (!targetDurs.length || targetDurs.some(d => !Number.isInteger(d) || d < 1) ||
+      targetDurs.reduce((sum, d) => sum + d, 0) !== n) {
+    targetDurs = [n];
+    mode = 'whole';
+  }
+
+  // Les nouvelles cases correspondent exactement au choix demandé :
+  // on ne réinjecte plus les anciennes frontières de division.
+  const nextChords = [];
+  let cursor = 0;
+  targetDurs.forEach(duration => {
+    const end = cursor + duration;
+    const overlapping = measure._divisionSource
+      .filter(ev => ev.start < end && ev.end > cursor)
+      .map(ev => String(ev.chord || '').trim())
+      .filter(Boolean);
+    // Si plusieurs accords se retrouvent dans une seule case, les conserver
+    // sous forme de succession lisible. La source détaillée reste mémorisée
+    // pour permettre de retrouver la division précédente.
+    nextChords.push([...new Set(overlapping)].join(' · '));
+    cursor = end;
+  });
+
+  if (nextChords.length !== targetDurs.length || targetDurs.reduce((a, b) => a + b, 0) !== n) {
+    console.error('Division musicale incohérente', { nextChords, targetDurs, expected: n });
+    return;
+  }
+
+  measure.chords = nextChords;
+  measure.durations = [...targetDurs];
+  measure.displayMode = mode;
+}
+
+      function populateDivisionSelect(measure) {
+        if (!els.divisionModeSelect) return;
+        const n = state.beatsPerBar;
+        const opts = getDivisionOptionsForBeats(measure, n);
+        const currentMode = detectCurrentDivisionMode(measure, n);
+        els.divisionModeSelect.innerHTML = '';
+        opts.forEach((o) => {
+          const opt = document.createElement('option');
+          opt.value = o.value;
+          opt.textContent = o.label;
+          if (o.value === currentMode) opt.selected = true;
+          els.divisionModeSelect.appendChild(opt);
+        });
+        if (currentMode === 'custom') {
+          const customOpt = document.createElement('option');
+          customOpt.value = 'custom';
+          customOpt.textContent = `Personnalisé (${(measure.durations || []).join('+')})`;
+          customOpt.selected = true;
+          els.divisionModeSelect.appendChild(customOpt);
+        }
+      }
+
+      /* =====================================================================
+         6.1. ANNOTATIONS TACTILES (POINTER CAPTURE + POINTERCANCEL)
+         ===================================================================== */
+      function renderFreeTexts() {
+        if (!els.freeTextLayer) return;
+        els.freeTextLayer.innerHTML = '';
+
+        state.freeTexts.forEach((box) => {
+          const boxEl = document.createElement('div');
+          boxEl.className = 'free-text-box pointer-events-auto';
+          if (state.selectedFreeTextId === box.id) {
+            boxEl.classList.add('is-selected');
+          }
+          boxEl.style.left = `${box.x}px`;
+          boxEl.style.top = `${box.y}px`;
+          boxEl.dataset.id = box.id;
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'free-text-delete-btn';
+          delBtn.title = 'Supprimer le cadre texte';
+          delBtn.setAttribute('aria-label', 'Supprimer le cadre texte');
+          delBtn.textContent = '×';
+          delBtn.addEventListener('pointerdown', (ev) => {
+            ev.stopPropagation();
+          });
+          delBtn.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            state.freeTexts = state.freeTexts.filter((item) => item.id !== box.id);
+            if (state.selectedFreeTextId === box.id) {
+              state.selectedFreeTextId = null;
+            }
+            renderFreeTexts();
+            saveStateToLocal();
+            showToast('Cadre texte supprimé');
+          });
+
+          const textEl = document.createElement('div');
+          textEl.className = 'free-text-content';
+          textEl.contentEditable = 'true';
+          textEl.textContent = box.text || 'Texte libre...';
+          textEl.addEventListener('pointerdown', (ev) => {
+            ev.stopPropagation();
+            state.selectedFreeTextId = box.id;
+          });
+          textEl.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            state.selectedFreeTextId = box.id;
+          });
+          textEl.addEventListener('input', () => {
+            box.text = textEl.textContent || '';
+            saveStateToLocal();
+          });
+
+          boxEl.appendChild(delBtn);
+          boxEl.appendChild(textEl);
+
+          let activePointerId = null;
+          let startX = 0;
+          let startY = 0;
+          let origX = box.x;
+          let origY = box.y;
+
+          const cleanupDrag = () => {
+            if (activePointerId !== null) {
+              try {
+                if (boxEl.hasPointerCapture && boxEl.hasPointerCapture(activePointerId)) {
+                  boxEl.releasePointerCapture(activePointerId);
+                }
+              } catch (_e) {}
+              activePointerId = null;
+            }
+            boxEl.removeEventListener('pointermove', onPointerMove);
+            boxEl.removeEventListener('pointerup', onPointerUp);
+            boxEl.removeEventListener('pointercancel', onPointerCancel);
+          };
+
+          const onPointerMove = (moveEv) => {
+            if (activePointerId === null || moveEv.pointerId !== activePointerId) return;
+            const containerRect = els.sheetCaptureArea ? els.sheetCaptureArea.getBoundingClientRect() : null;
+            const maxX = containerRect ? Math.max(8, containerRect.width - 140) : 900;
+            const maxY = containerRect ? Math.max(8, containerRect.height - 46) : 1200;
+            const nextX = Math.max(8, Math.min(maxX, origX + (moveEv.clientX - startX)));
+            const nextY = Math.max(8, Math.min(maxY, origY + (moveEv.clientY - startY)));
+            box.x = Math.round(nextX);
+            box.y = Math.round(nextY);
+            boxEl.style.left = `${box.x}px`;
+            boxEl.style.top = `${box.y}px`;
+          };
+
+          const onPointerUp = (upEv) => {
+            if (activePointerId === null || upEv.pointerId !== activePointerId) return;
+            cleanupDrag();
+            saveStateToLocal();
+          };
+
+          const onPointerCancel = (cancelEv) => {
+            if (activePointerId === null || cancelEv.pointerId !== activePointerId) return;
+            box.x = origX;
+            box.y = origY;
+            boxEl.style.left = `${box.x}px`;
+            boxEl.style.top = `${box.y}px`;
+            cleanupDrag();
+          };
+
+          boxEl.addEventListener('pointerdown', (ev) => {
+            if (ev.target === delBtn || ev.target === textEl || textEl.contains(ev.target)) return;
+            ev.preventDefault();
+            ev.stopPropagation();
+            activePointerId = ev.pointerId;
+            state.selectedFreeTextId = box.id;
+            startX = ev.clientX;
+            startY = ev.clientY;
+            origX = box.x;
+            origY = box.y;
+
+            // Actualiser les classes de sélection sans recréer le DOM pendant le geste
+            els.freeTextLayer.querySelectorAll('.free-text-box').forEach((node) => {
+              node.classList.toggle('is-selected', node.dataset.id === box.id);
+            });
+
+            try {
+              if (boxEl.setPointerCapture) {
+                boxEl.setPointerCapture(ev.pointerId);
+              }
+            } catch (_e) {}
+
+            boxEl.addEventListener('pointermove', onPointerMove);
+            boxEl.addEventListener('pointerup', onPointerUp);
+            boxEl.addEventListener('pointercancel', onPointerCancel);
+          });
+
+          els.freeTextLayer.appendChild(boxEl);
+        });
+      }
+
+      function addFreeTextBox() {
+        const id = `ft_${Date.now()}_${Math.floor(Math.random() * 1000)}`;
+        const offset = (state.freeTexts.length % 6) * 24;
+        const newBox = {
+          id,
+          text: 'Annotation / Solo',
+          x: 48 + offset,
+          y: 120 + offset
+        };
+        state.freeTexts.push(newBox);
+        state.selectedFreeTextId = id;
+        renderFreeTexts();
+        saveStateToLocal();
+        showToast('Cadre texte ajouté : glissez-le ou touchez pour éditer');
+      }
+
+      /* =====================================================================
+         6.3. MENU CONTEXTUEL ADAPTATIF (PORTRAIT / PAYSAGE / CLAVIER)
+         ===================================================================== */
+      function positionMeasurePopMenu(menuEl, anchorRect) {
+        if (!menuEl) return;
+        const vv = window.visualViewport;
+        const viewW = vv ? vv.width : window.innerWidth;
+        const viewH = vv ? vv.height : window.innerHeight;
+        const offsetLeft = vv ? vv.offsetLeft : 0;
+        const offsetTop = vv ? vv.offsetTop : 0;
+        const pad = 10;
+
+        menuEl.style.maxHeight = `${Math.max(220, Math.floor(viewH - pad * 2))}px`;
+        const mRect = menuEl.getBoundingClientRect();
+
+        let left = anchorRect ? anchorRect.right + 8 : offsetLeft + viewW / 2 - mRect.width / 2;
+        let top = anchorRect ? anchorRect.top : offsetTop + viewH / 2 - mRect.height / 2;
+
+        if (left + mRect.width > offsetLeft + viewW - pad) {
+          left = anchorRect
+            ? Math.max(offsetLeft + pad, anchorRect.left - mRect.width - 8)
+            : offsetLeft + viewW - mRect.width - pad;
+        }
+        if (left < offsetLeft + pad) left = offsetLeft + pad;
+
+        if (top + mRect.height > offsetTop + viewH - pad) {
+          top = Math.max(offsetTop + pad, offsetTop + viewH - mRect.height - pad);
+        }
+        if (top < offsetTop + pad) top = offsetTop + pad;
+
+        menuEl.style.left = `${Math.round(left)}px`;
+        menuEl.style.top = `${Math.round(top)}px`;
+      }
+
+      function closeMeasurePopMenu() {
+        openMenuMeasureIndex = -1;
+        if (floatingPopMenu && floatingPopMenu.parentNode) {
+          floatingPopMenu.parentNode.removeChild(floatingPopMenu);
+        }
+        floatingPopMenu = null;
+      }
+
+      function populateMeasurePopMenu(menuEl, measureIndex) {
+        const m = state.measures[measureIndex];
+        if (!m) return;
+        const n = state.beatsPerBar;
+        const durations = Array.isArray(m.durations) && m.durations.length > 0 ? m.durations : [n];
+        const slotCount = durations.length;
+        const activeSlot = Math.max(0, Math.min(slotCount - 1, state.selectedSlotIndex || 0));
+
+        menuEl.innerHTML = '';
+
+        const header = document.createElement('div');
+        header.className = 'measure-pop-title';
+        header.innerHTML = `<span>Mesure ${measureIndex + 1} · Emplacement ${activeSlot + 1}/${slotCount}</span>`;
+        const closeBtn = document.createElement('button');
+        closeBtn.type = 'button';
+        closeBtn.className = 'measure-pop-btn';
+        closeBtn.setAttribute('aria-label', 'Fermer');
+        closeBtn.textContent = '✕';
+        closeBtn.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          closeMeasurePopMenu();
+        });
+        header.appendChild(closeBtn);
+        menuEl.appendChild(header);
+
+        const beatLabel = document.createElement('div');
+        beatLabel.className = 'measure-pop-section-label';
+        beatLabel.textContent = 'Viser le temps / subdivision';
+        menuEl.appendChild(beatLabel);
+
+        const beatRow = document.createElement('div');
+        beatRow.className = 'measure-pop-beats-row';
+        for (let s = 0; s < slotCount; s++) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'measure-pop-btn' + (s === activeSlot ? ' is-active' : '');
+          btn.textContent = `T${s + 1} (${durations[s]}t)`;
+          btn.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            state.selectedIndex = measureIndex;
+            state.selectedSlotIndex = s;
+            updateSingleCellDOM(measureIndex);
+            syncEditorInputs();
+            populateMeasurePopMenu(menuEl, measureIndex);
+          });
+          beatRow.appendChild(btn);
+        }
+        menuEl.appendChild(beatRow);
+
+        const divLabel = document.createElement('div');
+        divLabel.className = 'measure-pop-section-label';
+        divLabel.textContent = 'Division rythmique';
+        menuEl.appendChild(divLabel);
+
+        const divRow = document.createElement('div');
+        divRow.className = 'measure-pop-beats-row';
+        const curMode = detectCurrentDivisionMode(m, n);
+        getDivisionOptionsForBeats(m, n).forEach((opt) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'measure-pop-btn' + (opt.value === curMode ? ' is-active' : '');
+          btn.textContent = opt.label;
+          btn.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            applyDivisionToMeasure(m, opt.value, n);
+            state.selectedSlotIndex = 0;
+            updateSingleCellDOM(measureIndex);
+            syncEditorInputs();
+            saveStateToLocal();
+            populateMeasurePopMenu(menuEl, measureIndex);
+          });
+          divRow.appendChild(btn);
+        });
+        menuEl.appendChild(divRow);
+
+        const activeMeasureKey = getEffectiveKeyAtMeasure(measureIndex);
+        const keySugLabel = document.createElement('div');
+        keySugLabel.className = 'measure-pop-section-label';
+        keySugLabel.textContent = `Accords de la tonalité (${activeMeasureKey})`;
+        menuEl.appendChild(keySugLabel);
+
+        const keyRow = document.createElement('div');
+        keyRow.className = 'measure-pop-key-row';
+        getKeySuggestions(activeMeasureKey).forEach((sug) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'measure-pop-btn key-pill';
+          btn.textContent = sug;
+          btn.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            m.chords[activeSlot] = sug;
+            m.manualRepeat = false;
+            delete m._divisionSource;
+            updateSingleCellDOM(measureIndex);
+            syncEditorInputs();
+            saveStateToLocal();
+          });
+          keyRow.appendChild(btn);
+        });
+        menuEl.appendChild(keyRow);
+
+        const noteLabel = document.createElement('div');
+        noteLabel.className = 'measure-pop-section-label';
+        noteLabel.textContent = 'Notes fondamentales';
+        menuEl.appendChild(noteLabel);
+
+        const noteRow = document.createElement('div');
+        noteRow.className = 'measure-pop-notes-grid';
+        const currentChordVal = String(m.chords[activeSlot] || '').trim();
+        const { main: currentMainChord, bass: currentBassNote } = splitChordAndBass(currentChordVal);
+        const rootMatch = currentMainChord.match(/^([A-G][#b]?)/);
+        const activeRoot = rootMatch ? rootMatch[1] : '';
+        const activeQual = rootMatch ? currentMainChord.slice(rootMatch[1].length) : '';
+
+        ROOT_NOTES.forEach((note) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'measure-pop-btn' + (note === activeRoot ? ' is-active' : '');
+          btn.textContent = note;
+          btn.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            const nextMain = note + activeQual;
+            m.chords[activeSlot] = buildChordWithBass(nextMain, currentBassNote);
+            m.manualRepeat = false;
+            delete m._divisionSource;
+            updateSingleCellDOM(measureIndex);
+            syncEditorInputs();
+            saveStateToLocal();
+            populateMeasurePopMenu(menuEl, measureIndex);
+          });
+          noteRow.appendChild(btn);
+        });
+        menuEl.appendChild(noteRow);
+
+        const qualLabel = document.createElement('div');
+        qualLabel.className = 'measure-pop-section-label';
+        qualLabel.textContent = "Qualité d'accord";
+        menuEl.appendChild(qualLabel);
+
+        const qualRow = document.createElement('div');
+        qualRow.className = 'measure-pop-qual-grid';
+        QUALITIES.forEach((q) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'measure-pop-btn' + (q === activeQual && activeRoot ? ' is-active' : '');
+          btn.textContent = q === '' ? 'Maj' : q;
+          btn.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            const baseRoot = activeRoot || activeMeasureKey;
+            const nextMain = baseRoot + q;
+            m.chords[activeSlot] = buildChordWithBass(nextMain, currentBassNote);
+            m.manualRepeat = false;
+            delete m._divisionSource;
+            updateSingleCellDOM(measureIndex);
+            syncEditorInputs();
+            saveStateToLocal();
+            populateMeasurePopMenu(menuEl, measureIndex);
+          });
+          qualRow.appendChild(btn);
+        });
+
+        const clearBtn = document.createElement('button');
+        clearBtn.type = 'button';
+        clearBtn.className = 'measure-pop-btn';
+        clearBtn.textContent = 'Silence';
+        clearBtn.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          m.chords[activeSlot] = '';
+          m.manualRepeat = false;
+          updateSingleCellDOM(measureIndex);
+          syncEditorInputs();
+          saveStateToLocal();
+          populateMeasurePopMenu(menuEl, measureIndex);
+        });
+        qualRow.appendChild(clearBtn);
+        menuEl.appendChild(qualRow);
+
+        const bassLabel = document.createElement('div');
+        bassLabel.className = 'measure-pop-section-label';
+        bassLabel.textContent = 'Basse (/Note — ex: C/F)';
+        menuEl.appendChild(bassLabel);
+
+        const bassRow = document.createElement('div');
+        bassRow.className = 'measure-pop-notes-grid';
+
+        const noBassBtn = document.createElement('button');
+        noBassBtn.type = 'button';
+        noBassBtn.className = 'measure-pop-btn' + (!currentBassNote ? ' is-active' : '');
+        noBassBtn.textContent = 'Sans basse';
+        noBassBtn.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          const fallbackMain = currentMainChord || activeMeasureKey;
+          m.chords[activeSlot] = buildChordWithBass(fallbackMain, '');
+          m.manualRepeat = false;
+          updateSingleCellDOM(measureIndex);
+          syncEditorInputs();
+          saveStateToLocal();
+          populateMeasurePopMenu(menuEl, measureIndex);
+        });
+        bassRow.appendChild(noBassBtn);
+
+        ROOT_NOTES.forEach((bassNote) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'measure-pop-btn' + (currentBassNote === bassNote ? ' is-active' : '');
+          btn.textContent = `/${bassNote}`;
+          btn.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            const fallbackMain = currentMainChord || activeMeasureKey;
+            m.chords[activeSlot] = buildChordWithBass(fallbackMain, bassNote);
+            m.manualRepeat = false;
+            delete m._divisionSource;
+            updateSingleCellDOM(measureIndex);
+            syncEditorInputs();
+            saveStateToLocal();
+            populateMeasurePopMenu(menuEl, measureIndex);
+          });
+          bassRow.appendChild(btn);
+        });
+        menuEl.appendChild(bassRow);
+      }
+
+      function openMeasurePopMenu(measureIndex, anchorRect) {
+        closeMeasurePopMenu();
+        openMenuMeasureIndex = measureIndex;
+        const menuEl = document.createElement('div');
+        menuEl.className = 'measure-pop-menu';
+        menuEl.addEventListener('click', (ev) => ev.stopPropagation());
+        populateMeasurePopMenu(menuEl, measureIndex);
+        document.body.appendChild(menuEl);
+        floatingPopMenu = menuEl;
+
+        requestAnimationFrame(() => {
+          positionMeasurePopMenu(menuEl, anchorRect);
+        });
+      }
+
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', () => {
+          if (floatingPopMenu && openMenuMeasureIndex >= 0 && cellPool[openMenuMeasureIndex]) {
+            positionMeasurePopMenu(floatingPopMenu, cellPool[openMenuMeasureIndex].getBoundingClientRect());
+          }
+        });
+      }
+      window.addEventListener('orientationchange', () => {
+        if (floatingPopMenu && openMenuMeasureIndex >= 0 && cellPool[openMenuMeasureIndex]) {
+          setTimeout(() => {
+            if (floatingPopMenu && cellPool[openMenuMeasureIndex]) {
+              positionMeasurePopMenu(floatingPopMenu, cellPool[openMenuMeasureIndex].getBoundingClientRect());
+            }
+          }, 150);
+        }
+      });
+
+      /* =====================================================================
+         RENDU DOM DE LA GRILLE
+         ===================================================================== */
+      function buildMeasureCellDOM(index) {
+        const cell = document.createElement('div');
+        cell.className = 'measure-cell';
+        cell.dataset.index = String(index);
+
+        const numSpan = document.createElement('span');
+        numSpan.className = 'measure-number';
+        numSpan.textContent = String(index + 1);
+        cell.appendChild(numSpan);
+
+        const wrap = document.createElement('div');
+        wrap.className = 'measure-slots-wrap';
+        cell.appendChild(wrap);
+
+        cell.addEventListener('click', (ev) => {
+          const idx = parseInt(cell.dataset.index, 10);
+          if (Number.isNaN(idx)) return;
+          state.selectedIndex = idx;
+
+          const slotEl = ev.target.closest ? ev.target.closest('.measure-slot') : null;
+          if (slotEl && slotEl.dataset.slotIndex !== undefined) {
+            state.selectedSlotIndex = parseInt(slotEl.dataset.slotIndex, 10) || 0;
+          } else {
+            state.selectedSlotIndex = 0;
+          }
+
+          updateAllSelectionClasses();
+          syncEditorInputs();
+          openMeasurePopMenu(idx, cell.getBoundingClientRect());
+        });
+
+        return cell;
+      }
+
+      function updateSingleCellDOM(index) {
+        const cell = cellPool[index];
+        const m = state.measures[index];
+        if (!cell || !m) return;
+
+        cell.classList.toggle('is-selected', state.selectedIndex === index);
+        cell.classList.toggle('is-playing', state.isPlaying && state.playMeasureIndex === index);
+
+        const secBadge = cell.querySelector('.section-badge');
+        if (m.section) {
+          if (secBadge) {
+            secBadge.textContent = m.section;
+          } else {
+            const newBadge = document.createElement('span');
+            newBadge.className = 'section-badge';
+            newBadge.textContent = m.section;
+            cell.appendChild(newBadge);
+          }
+        } else if (secBadge) {
+          secBadge.remove();
+        }
+
+        const keyBadge = cell.querySelector('.key-change-badge');
+        if (m.keyChange) {
+          if (keyBadge) {
+            keyBadge.textContent = `Ton: ${m.keyChange}`;
+          } else {
+            const newKeyBadge = document.createElement('span');
+            newKeyBadge.className = 'key-change-badge';
+            newKeyBadge.textContent = `Ton: ${m.keyChange}`;
+            cell.appendChild(newKeyBadge);
+          }
+        } else if (keyBadge) {
+          keyBadge.remove();
+        }
+
+        const wrap = cell.querySelector('.measure-slots-wrap');
+        if (!wrap) return;
+
+        const n = state.beatsPerBar;
+        const durations = Array.isArray(m.durations) && m.durations.length > 0 ? m.durations : [n];
+        const chords = Array.isArray(m.chords) && m.chords.length > 0 ? m.chords : [''];
+        const mode = detectCurrentDivisionMode(m, n);
+        const isSplit = durations.length > 1;
+        const showRepeat = shouldShowRepeatSymbol(index);
+
+        wrap.className = 'measure-slots-wrap';
+        if (isSplit) wrap.classList.add('is-split');
+        if (mode === 'equal:2') {
+          wrap.classList.add('split-diagonal-2');
+        } else if (mode === 'equal:4' && n === 4) {
+          wrap.classList.add('split-cross-4');
+        }
+
+        wrap.innerHTML = '';
+
+        if (mode === 'equal:4' && n === 4) {
+          const svgNS = 'http://www.w3.org/2000/svg';
+          const svg = document.createElementNS(svgNS, 'svg');
+          svg.setAttribute('viewBox', '0 0 100 100');
+          svg.setAttribute('preserveAspectRatio', 'none');
+          svg.setAttribute('class', 'x-cross-svg');
+
+          const l1 = document.createElementNS(svgNS, 'line');
+          l1.setAttribute('x1', '0');
+          l1.setAttribute('y1', '0');
+          l1.setAttribute('x2', '100');
+          l1.setAttribute('y2', '100');
+          l1.setAttribute('stroke', '#18181b');
+          l1.setAttribute('stroke-width', '1.8');
+
+          const l2 = document.createElementNS(svgNS, 'line');
+          l2.setAttribute('x1', '100');
+          l2.setAttribute('y1', '0');
+          l2.setAttribute('x2', '0');
+          l2.setAttribute('y2', '100');
+          l2.setAttribute('stroke', '#18181b');
+          l2.setAttribute('stroke-width', '1.8');
+
+          svg.appendChild(l1);
+          svg.appendChild(l2);
+          wrap.appendChild(svg);
+        }
+
+        const hasAnyChord = chords.some((c) => String(c || '').trim() !== '');
+
+        durations.forEach((dur, sIdx) => {
+          const slot = document.createElement('div');
+          slot.className = 'measure-slot';
+          slot.dataset.slotIndex = String(sIdx);
+
+          if (!wrap.classList.contains('split-diagonal-2') && !wrap.classList.contains('split-cross-4')) {
+            slot.style.flexGrow = String(Math.max(1, dur));
+          }
+
+          if (state.selectedIndex === index && state.selectedSlotIndex === sIdx) {
+            slot.classList.add('is-slot-selected');
+          }
+          if (state.isPlaying && state.playMeasureIndex === index && state.playSlotIndex === sIdx) {
+            slot.classList.add('is-slot-playing');
+          }
+
+          if (showRepeat && sIdx === 0 && durations.length === 1) {
+            const rep = document.createElement('span');
+            rep.className = 'repeat-symbol';
+            rep.textContent = '%';
+            slot.appendChild(rep);
+          } else {
+            const cText = chords[sIdx] || '';
+            if (cText) {
+              const span = document.createElement('span');
+              span.className = 'chord-text';
+              span.innerHTML = formatChordHTML(cText);
+              slot.appendChild(span);
+            } else if (hasAnyChord && durations.length > 1) {
+              // Afficher explicitement le silence dans une mesure mixte
+              const restSpan = document.createElement('span');
+              restSpan.className = 'rest-symbol';
+              restSpan.textContent = '𝄽';
+              restSpan.title = `Silence (${dur} temps)`;
+              slot.appendChild(restSpan);
+            }
+          }
+
+          if (durations.length > 1) {
+            const durTag = document.createElement('span');
+            durTag.className = 'slot-dur-tag';
+            durTag.textContent = `${dur}t`;
+            slot.appendChild(durTag);
+          }
+
+          wrap.appendChild(slot);
+        });
+      }
+
+      function updateAllSelectionClasses() {
+        for (let i = 0; i < cellPool.length; i++) {
+          const cell = cellPool[i];
+          if (!cell) continue;
+          cell.classList.toggle('is-selected', state.selectedIndex === i);
+          cell.classList.toggle('is-playing', state.isPlaying && state.playMeasureIndex === i);
+          const slots = cell.querySelectorAll('.measure-slot');
+          slots.forEach((slot, sIdx) => {
+            slot.classList.toggle('is-slot-selected', state.selectedIndex === i && state.selectedSlotIndex === sIdx);
+            slot.classList.toggle('is-slot-playing', state.isPlaying && state.playMeasureIndex === i && state.playSlotIndex === sIdx);
+          });
+        }
+      }
+
+      function rebuildGridDOM() {
+        if (!els.chordGrid) return;
+        els.chordGrid.style.gridTemplateColumns = `repeat(${measuresPerRow}, minmax(0, 1fr))`;
+        els.chordGrid.innerHTML = '';
+        cellPool = [];
+        for (let i = 0; i < state.measures.length; i++) {
+          const cell = buildMeasureCellDOM(i);
+          els.chordGrid.appendChild(cell);
+          cellPool.push(cell);
+          updateSingleCellDOM(i);
+        }
+        updateGridStats();
+      }
+
+      function updateGridStats() {
+        if (els.gridStats) {
+          els.gridStats.textContent = `${state.measures.length} mesure${state.measures.length > 1 ? 's' : ''}`;
+        }
+        if (els.tempoLabel) {
+          els.tempoLabel.textContent = state.timeSignature === '6/8' ? 'Tempo (croches/m)' : 'Tempo (BPM)';
+        }
+        if (els.meterSummaryBadge) {
+          const unitInfo = state.timeSignature === '6/8' ? '6 croches · ' : '';
+          els.meterSummaryBadge.textContent = `${state.timeSignature} · ${unitInfo}Ton : ${state.key} · ${state.tempo} BPM`;
+        }
+      }
+
+      function syncEditorInputs() {
+        if (els.panelTitleInput) els.panelTitleInput.value = state.title;
+        if (els.songTitleInput) els.songTitleInput.value = state.title;
+        if (els.panelArtistInput) els.panelArtistInput.value = state.artist;
+        if (els.artistInput) els.artistInput.value = state.artist;
+        if (els.panelCopyrightInput) els.panelCopyrightInput.value = state.copyright;
+        if (els.copyrightInput) els.copyrightInput.value = state.copyright;
+        if (els.creditInput) els.creditInput.value = state.credit;
+        if (els.footerNoteInput) els.footerNoteInput.value = state.footerNote;
+        if (els.measuresCountInput) els.measuresCountInput.value = String(state.measures.length);
+        if (els.timeSignatureSelect) {
+          const known = ['4/4', '3/4', '2/4', '6/8'];
+          els.timeSignatureSelect.value = known.includes(state.timeSignature) ? state.timeSignature : 'custom';
+        }
+        if (els.beatsPerBarInput) els.beatsPerBarInput.value = String(state.beatsPerBar);
+        if (els.keySelect) els.keySelect.value = state.key;
+        refreshTargetKeySelect();
+        if (els.tempoInput) els.tempoInput.value = String(state.tempo);
+        if (els.repeatModeSelect) els.repeatModeSelect.value = state.repeatMode;
+
+        const m = state.measures[state.selectedIndex];
+        if (!m) return;
+        const maxSlot = Math.max(0, (m.durations ? m.durations.length : 1) - 1);
+        if (state.selectedSlotIndex > maxSlot) state.selectedSlotIndex = 0;
+
+        if (els.selectedMeasureBadge) {
+          els.selectedMeasureBadge.textContent = `Mesure ${state.selectedIndex + 1} · T${state.selectedSlotIndex + 1}`;
+        }
+        if (els.chordInput) {
+          els.chordInput.value = m.chords[state.selectedSlotIndex] || '';
+        }
+        if (els.sectionSelect) {
+          els.sectionSelect.value = m.section || '';
+        }
+        if (els.measureKeySelect) {
+          els.measureKeySelect.value = m.keyChange || '';
+        }
+        populateDivisionSelect(m);
+      }
+
+      /* =====================================================================
+         3. GESTION CENTRALISÉE DE LA MÉTRIQUE (Sections 3.1 & 3.2)
+         ===================================================================== */
+      function updateMeter(beats, signature) {
+        const cleanBeats = Math.max(2, Math.min(12, parseInt(beats, 10) || 4));
+        let cleanSig = signature;
+        if (!cleanSig || cleanSig === 'custom') {
+          if (cleanBeats === 4) cleanSig = '4/4';
+          else if (cleanBeats === 3) cleanSig = '3/4';
+          else if (cleanBeats === 2) cleanSig = '2/4';
+          else if (cleanBeats === 6) cleanSig = '6/8';
+          else cleanSig = `${cleanBeats}/4`;
+        }
+
+        state.beatsPerBar = cleanBeats;
+        state.timeSignature = cleanSig;
+        state.measures = normalizeMeasureList(state.measures, cleanBeats);
+
+        if (state.selectedIndex >= state.measures.length) {
+          state.selectedIndex = Math.max(0, state.measures.length - 1);
+          state.selectedSlotIndex = 0;
+        }
+
+        rebuildGridDOM();
+        renderSequenceBuilder();
+        syncEditorInputs();
+        updateGridStats();
+        commitDiscreteAction();
+      }
+
+      function setMeasuresCount(newCount) {
+        const bounded = Math.max(1, Math.min(MAX_MEASURES, parseInt(newCount, 10) || 16));
+        const curLen = state.measures.length;
+        if (bounded > curLen) {
+          for (let i = curLen; i < bounded; i++) {
+            state.measures.push(normalizeMeasureObj({ chords: [''], durations: [state.beatsPerBar] }, state.beatsPerBar));
+          }
+        } else if (bounded < curLen) {
+          state.measures = state.measures.slice(0, bounded);
+        }
+        if (state.selectedIndex >= state.measures.length) {
+          state.selectedIndex = Math.max(0, state.measures.length - 1);
+          state.selectedSlotIndex = 0;
+        }
+        rebuildGridDOM();
+        syncEditorInputs();
+        saveStateToLocal();
+      }
+
+      function applyPreset(presetKey) {
+        const n = state.beatsPerBar;
+        if (presetKey === 'empty') {
+          state.measures = Array.from({ length: 16 }, () => normalizeMeasureObj({ chords: [''], durations: [n] }, n));
+        } else if (presetKey === 'blues12') {
+          const rawBlues = ['C7', 'F7', 'C7', 'C7', 'F7', 'F7', 'C7', 'C7', 'G7', 'F7', 'C7', 'G7'];
+          state.measures = rawBlues.map((c) => normalizeMeasureObj({ chords: [c], durations: [n] }, n));
+        } else if (presetKey === 'aaba32') {
+          state.measures = Array.from({ length: 32 }, (_, idx) => {
+            const sec = idx === 0 ? 'A' : (idx === 8 ? 'A' : (idx === 16 ? 'B' : (idx === 24 ? 'A' : '')));
+            return normalizeMeasureObj({ chords: [''], durations: [n], section: sec }, n);
+          });
+        }
+        state.selectedIndex = 0;
+        state.selectedSlotIndex = 0;
+        rebuildGridDOM();
+        syncEditorInputs();
+        saveStateToLocal();
+      }
+
+      /* =====================================================================
+         4. MOTEUR DE LECTURE AUDIO DYNAMIQUE (Sections 4.1 - 4.4)
+         ===================================================================== */
+      /* =====================================================================
+         7.1 & 7.2. MOTEUR D'EXPORTATION PNG & PDF PAGINÉ (Sections 7.1 & 7.2)
+         ===================================================================== */
+      function wrapCanvasText(ctx, text, maxWidth) {
+        const clean = String(text || '').trim();
+        if (!clean) return [];
+        const words = clean.split(/\s+/);
+        const lines = [];
+        let current = '';
+
+        words.forEach((word) => {
+          const candidate = current ? `${current} ${word}` : word;
+          if (ctx.measureText(candidate).width <= maxWidth) {
+            current = candidate;
+          } else {
+            if (current) lines.push(current);
+            current = word;
+          }
+        });
+        if (current) lines.push(current);
+        return lines;
+      }
+
+      function drawCanvasTextFit(ctx, text, x, y, maxWidth, baseSize, fontFamily, bold) {
+        const clean = String(text || '').trim();
+        if (!clean) return;
+        let size = baseSize;
+        while (size > 10) {
+          ctx.font = `${bold ? 'bold ' : ''}${size}px ${fontFamily}`;
+          if (ctx.measureText(clean).width <= maxWidth) break;
+          size -= 1;
+        }
+        ctx.fillText(clean, x, y);
+      }
+
+      function renderPageToCanvas(options) {
+        const opts = options || {};
+        const startMeasure = opts.startMeasure || 0;
+        const endMeasure = opts.endMeasure !== undefined ? opts.endMeasure : state.measures.length;
+        const isLastPage = opts.isLastPage !== undefined ? opts.isLastPage : true;
+        const pageNum = opts.pageNum || 1;
+        const totalPages = opts.totalPages || 1;
+
+        const sliceMeasures = state.measures.slice(startMeasure, endMeasure);
+        const cols = measuresPerRow; // Respecte le nombre de mesures par ligne choisi
+        const rows = Math.max(1, Math.ceil(sliceMeasures.length / cols));
+        const width = 1240;
+        const padding = 40;
+        const cellW = (width - padding * 2) / cols;
+        const cellH = 126;
+
+        const chordFont = '"Bradley Hand", "Chalkboard SE", "Comic Sans MS", cursive, sans-serif';
+        const uiFont = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+
+        // Pré-calcul de la hauteur du pied de page avec retour à la ligne
+        const tempCanvas = document.createElement('canvas');
+        const tempCtx = tempCanvas.getContext('2d');
+        tempCtx.font = `15px ${chordFont}`;
+        const footerCombined = [state.footerNote, state.copyright].filter(Boolean).join('   ·   ');
+        const footerLines = isLastPage && footerCombined
+          ? wrapCanvasText(tempCtx, footerCombined, width - padding * 2)
+          : [];
+
+        const headerH = 132;
+        const footerH = isLastPage ? Math.max(54, 24 + footerLines.length * 22) : 42;
+        const maxCanvasHeight = 7600;
+        const rawHeight = headerH + rows * cellH + footerH;
+        const scale = rawHeight > maxCanvasHeight ? maxCanvasHeight / rawHeight : 1;
+
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(width * scale);
+        canvas.height = Math.round(rawHeight * scale);
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return canvas;
+
+        ctx.scale(scale, scale);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, width, rawHeight);
+
+        // En-tête : Titre, Artiste, Crédit, Métrique, Tonalité, Tempo
+        ctx.fillStyle = '#18181b';
+        drawCanvasTextFit(ctx, state.title || "Grille d'accords", padding, 46, width - 380, 28, chordFont, true);
+
+        ctx.fillStyle = '#52525b';
+        drawCanvasTextFit(ctx, state.artist || '', padding, 76, width - 380, 18, chordFont, false);
+
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#18181b';
+        ctx.font = `bold 14px ${uiFont}`;
+        ctx.fillText(`${state.timeSignature} · Ton : ${state.key} · ${state.tempo} BPM`, width - padding, 44);
+
+        if (state.credit) {
+          ctx.fillStyle = '#57534e';
+          drawCanvasTextFit(ctx, state.credit, width - padding, 68, 340, 13, uiFont, false);
+        }
+
+        if (totalPages > 1) {
+          ctx.fillStyle = '#78716c';
+          ctx.font = `bold 12px ${uiFont}`;
+          ctx.fillText(`Page ${pageNum} / ${totalPages}`, width - padding, 92);
+        }
+        ctx.textAlign = 'left';
+
+        ctx.strokeStyle = '#18181b';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(padding, 108);
+        ctx.lineTo(width - padding, 108);
+        ctx.stroke();
+
+        const gridTop = headerH;
+        const n = state.beatsPerBar;
+
+        sliceMeasures.forEach((m, localIdx) => {
+          const globalIdx = startMeasure + localIdx;
+          const r = Math.floor(localIdx / cols);
+          const c = localIdx % cols;
+          const x = padding + c * cellW;
+          const y = gridTop + r * cellH;
+
+          ctx.strokeStyle = '#18181b';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(x, y, cellW, cellH);
+
+          ctx.fillStyle = '#71717a';
+          ctx.font = `bold 12px ${uiFont}`;
+          ctx.fillText(String(globalIdx + 1), x + 6, y + 16);
+
+          if (m.section) {
+            ctx.fillStyle = '#b45309';
+            ctx.font = `bold 12px ${uiFont}`;
+            ctx.textAlign = 'right';
+            ctx.fillText(`[${m.section}]`, x + cellW - 6, y + 16);
+            ctx.textAlign = 'left';
+          }
+
+          if (m.keyChange) {
+            ctx.fillStyle = '#1d4ed8';
+            ctx.font = `bold 11px ${uiFont}`;
+            ctx.fillText(`Ton:${m.keyChange}`, x + 6, y + cellH - 8);
+          }
+
+          const durs = Array.isArray(m.durations) && m.durations.length > 0 ? m.durations : [n];
+          const mode = detectCurrentDivisionMode(m, n);
+          const hasAnyChord = (m.chords || []).some((ch) => String(ch || '').trim() !== '');
+
+          ctx.fillStyle = '#09090b';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+
+          if (mode === 'equal:2' && durs.length === 2) {
+            ctx.beginPath();
+            ctx.moveTo(x, y + cellH);
+            ctx.lineTo(x + cellW, y);
+            ctx.stroke();
+
+            if (m.chords[0]) {
+              drawCanvasTextFit(ctx, m.chords[0], x + cellW * 0.28, y + cellH * 0.30, cellW * 0.45, 22, chordFont, true);
+            }
+            if (m.chords[1]) {
+              drawCanvasTextFit(ctx, m.chords[1], x + cellW * 0.72, y + cellH * 0.72, cellW * 0.45, 22, chordFont, true);
+            }
+          } else if (mode === 'equal:4' && n === 4 && durs.length === 4) {
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+            ctx.lineTo(x + cellW, y + cellH);
+            ctx.moveTo(x + cellW, y);
+            ctx.lineTo(x, y + cellH);
+            ctx.stroke();
+
+            if (m.chords[0]) drawCanvasTextFit(ctx, m.chords[0], x + cellW * 0.16, y + cellH * 0.52, cellW * 0.26, 18, chordFont, true);
+            if (m.chords[1]) drawCanvasTextFit(ctx, m.chords[1], x + cellW * 0.50, y + cellH * 0.22, cellW * 0.40, 18, chordFont, true);
+            if (m.chords[2]) drawCanvasTextFit(ctx, m.chords[2], x + cellW * 0.50, y + cellH * 0.80, cellW * 0.40, 18, chordFont, true);
+            if (m.chords[3]) drawCanvasTextFit(ctx, m.chords[3], x + cellW * 0.84, y + cellH * 0.52, cellW * 0.26, 18, chordFont, true);
+          } else {
+            let curX = x;
+            durs.forEach((d, sIdx) => {
+              const sw = (cellW * d) / n;
+              if (sIdx > 0) {
+                ctx.beginPath();
+                ctx.moveTo(curX, y);
+                ctx.lineTo(curX, y + cellH);
+                ctx.stroke();
+              }
+              const isRep = shouldShowRepeatSymbol(globalIdx) && sIdx === 0 && durs.length === 1;
+              const txt = isRep ? '%' : (m.chords[sIdx] || '');
+              if (txt) {
+                drawCanvasTextFit(ctx, txt, curX + sw / 2, y + cellH / 2 + 2, sw - 10, durs.length > 1 ? 20 : 26, chordFont, true);
+              } else if (hasAnyChord && durs.length > 1) {
+                ctx.fillStyle = '#a1a1aa';
+                ctx.font = `bold 13px ${uiFont}`;
+                ctx.fillText(`(${d}t)`, curX + sw / 2, y + cellH / 2 + 2);
+                ctx.fillStyle = '#09090b';
+              }
+              curX += sw;
+            });
+          }
+
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'alphabetic';
+        });
+
+        // Annotations libres (proportionnelles à la largeur et aux lignes de la page)
+        if (state.freeTexts && state.freeTexts.length > 0) {
+          const domRect = els.sheetCaptureArea ? els.sheetCaptureArea.getBoundingClientRect() : null;
+          const relW = domRect && domRect.width > 0 ? domRect.width : width;
+          const totalRows = Math.max(1, Math.ceil(state.measures.length / cols));
+          const ratioX = width / relW;
+          const pageRowStart = Math.floor(startMeasure / cols);
+          const pageRowEnd = pageRowStart + rows;
+
+          state.freeTexts.forEach((box) => {
+            if (!box.text) return;
+            const estRow = Math.max(0, Math.min(totalRows - 1, Math.floor((box.y - 120) / 125)));
+            if (totalPages > 1 && (estRow < pageRowStart || estRow >= pageRowEnd)) return;
+            const localRowOffset = totalPages > 1 ? (estRow - pageRowStart) : estRow;
+            const bx = Math.max(8, Math.min(width - 280, box.x * ratioX));
+            const by = totalPages > 1
+              ? Math.max(gridTop + 6, Math.min(gridTop + rows * cellH - 44, gridTop + localRowOffset * cellH + 10))
+              : Math.max(8, Math.min(rawHeight - 60, box.y * ratioX));
+            ctx.save();
+            ctx.font = `bold 16px ${chordFont}`;
+            const wrapped = wrapCanvasText(ctx, box.text, 240);
+            const lineH = 20;
+            const boxH = Math.max(30, wrapped.length * lineH + 12);
+            const maxLineW = wrapped.reduce((mx, l) => Math.max(mx, ctx.measureText(l).width), 90);
+            const boxW = Math.min(265, maxLineW + 20);
+
+            ctx.fillStyle = 'rgba(255, 251, 235, 0.95)';
+            ctx.strokeStyle = '#d97706';
+            ctx.lineWidth = 1.5;
+            ctx.fillRect(bx, by, boxW, boxH);
+            ctx.strokeRect(bx, by, boxW, boxH);
+
+            ctx.fillStyle = '#1c1917';
+            wrapped.forEach((line, lIdx) => {
+              ctx.fillText(line, bx + 9, by + 20 + lIdx * lineH);
+            });
+            ctx.restore();
+          });
+        }
+
+        // Pied de page avec retour à la ligne sur la dernière page
+        if (isLastPage && footerLines.length > 0) {
+          ctx.font = `15px ${chordFont}`;
+          ctx.fillStyle = '#3f3f46';
+          footerLines.forEach((line, lIdx) => {
+            ctx.fillText(line, padding, gridTop + rows * cellH + 28 + lIdx * 22);
+          });
+        }
+
+        return canvas;
+      }
+
+      function renderSheetToCanvas() {
+        return renderPageToCanvas({
+          startMeasure: 0,
+          endMeasure: state.measures.length,
+          isLastPage: true,
+          pageNum: 1,
+          totalPages: 1
+        });
+      }
+
+      function exportAsPNG() {
+        try {
+          const canvas = renderSheetToCanvas();
+          const safeName = (state.title || 'grille_accords').replace(/[^a-z0-9_-]+/gi, '_').toLowerCase();
+          const triggerDownload = (href, revokeAfter) => {
+            const link = document.createElement('a');
+            link.download = `${safeName}.png`;
+            link.href = href;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            if (revokeAfter) {
+              setTimeout(() => URL.revokeObjectURL(href), 3000);
+            }
+            showToast('Export PNG généré');
+          };
+
+          if (canvas.toBlob) {
+            canvas.toBlob((blob) => {
+              if (blob) {
+                const url = URL.createObjectURL(blob);
+                triggerDownload(url, true);
+              } else {
+                triggerDownload(canvas.toDataURL('image/png'), false);
+              }
+            }, 'image/png');
+          } else {
+            triggerDownload(canvas.toDataURL('image/png'), false);
+          }
+        } catch (_err) {
+          showToast("Erreur lors de l'export PNG");
+        }
+      }
+
+      function exportAsPdfPopup() {
+        try {
+          const barsPerPage = 16; // 4 colonnes x 4 lignes par page A4 paysage
+          const totalBars = Math.max(1, state.measures.length);
+          const totalPages = Math.max(1, Math.ceil(totalBars / barsPerPage));
+          const pageImages = [];
+
+          for (let p = 0; p < totalPages; p++) {
+            const startM = p * barsPerPage;
+            const endM = Math.min(state.measures.length, startM + barsPerPage);
+            const canvas = renderPageToCanvas({
+              startMeasure: startM,
+              endMeasure: endM,
+              isLastPage: p === totalPages - 1,
+              pageNum: p + 1,
+              totalPages
+            });
+            pageImages.push(canvas.toDataURL('image/jpeg', 0.94));
+          }
+
+          const w = window.open('', '_blank');
+          if (!w) {
+            showToast("Ouverture bloquée : autorisez les fenêtres contextuelles (popups) pour l'export PDF", 4200);
+            return;
+          }
+
+          const pagesHtml = pageImages
+            .map(
+              (src, idx) =>
+                `<div class="print-page${idx < pageImages.length - 1 ? ' page-break' : ''}"><img src="${src}" alt="Page ${idx + 1}"/></div>`
+            )
+            .join('');
+
+          w.document.write(
+            `<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>${escapeHTML(state.title || 'Grille')}</title>` +
+            `</head>` +
+            `<body>${pagesHtml}<script>window.onload=function(){setTimeout(function(){window.print();},120);};<\/script></body></html>`
+          );
+          w.document.close();
+        } catch (_err) {
+          showToast("Erreur lors de la préparation de l'export PDF");
+        }
+      }
+
+      /* =====================================================================
+         7.3. EXPORT TEXTE ET PRESSE-PAPIERS COMPLET (Section 7.3)
+         ===================================================================== */
+      async function copyGridAsText() {
+        const lines = [];
+        if (state.title) lines.push(`Titre : ${state.title}`);
+        if (state.artist) lines.push(`Artiste : ${state.artist}`);
+        if (state.credit) lines.push(`Crédit : ${state.credit}`);
+        lines.push(`Métrique : ${state.timeSignature} (${state.beatsPerBar} tps) | Tonalité : ${state.key} | Tempo : ${state.tempo} BPM`);
+        lines.push('');
+
+        const barStrings = state.measures.map((m, i) => {
+          const prefix = m.section ? `[${m.section}] ` : '';
+          const mod = m.keyChange ? ` (Ton:${m.keyChange})` : '';
+          const durs = Array.isArray(m.durations) && m.durations.length > 0 ? m.durations : [state.beatsPerBar];
+          const chords = Array.isArray(m.chords) ? m.chords : [''];
+
+          let content = '';
+          if (shouldShowRepeatSymbol(i) && durs.length === 1) {
+            content = '%';
+          } else {
+            content = chords
+              .map((c, sIdx) => {
+                const label = c ? c : 'Silence';
+                return durs.length > 1 ? `${label}(${durs[sIdx] || 1}t)` : label;
+              })
+              .join(' / ');
+          }
+          return `| ${prefix}${content}${mod} `;
+        });
+
+        for (let i = 0; i < barStrings.length; i += 4) {
+          lines.push(barStrings.slice(i, i + 4).join('') + '|');
+        }
+
+        if (state.freeTexts && state.freeTexts.length > 0) {
+          const notes = state.freeTexts.map((ft) => String(ft.text || '').trim()).filter(Boolean);
+          if (notes.length > 0) {
+            lines.push('', 'Annotations :');
+            notes.forEach((nTxt) => lines.push(`- ${nTxt}`));
+          }
+        }
+
+        if (state.footerNote) {
+          lines.push('', `Note : ${state.footerNote}`);
+        }
+        if (state.copyright) {
+          lines.push('', state.copyright);
+        }
+
+        const text = lines.join('\n');
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          try {
+            await navigator.clipboard.writeText(text);
+            showToast('Grille complète copiée dans le presse-papiers');
+            return;
+          } catch (_err) {
+            // Repli sur execCommand
+          }
+        }
+
+        const temp = document.createElement('textarea');
+        temp.value = text;
+        temp.style.position = 'fixed';
+        temp.style.opacity = '0';
+        document.body.appendChild(temp);
+        temp.select();
+        let copied = false;
+        try {
+          copied = document.execCommand('copy');
+        } catch (_err) {
+          copied = false;
+        }
+        document.body.removeChild(temp);
+
+        if (copied) {
+          showToast('Grille complète copiée dans le presse-papiers');
+        } else {
+          showToast('Copie impossible sur ce navigateur');
+        }
+      }
+
+      /* =====================================================================
+         LIAISONS D'ÉVÉNEMENTS UI
+         ===================================================================== */
+      function bindTextSync(inputA, inputB, propName) {
+        const handler = (e) => {
+          state[propName] = e.target.value;
+          if (inputA && inputA !== e.target) inputA.value = state[propName];
+          if (inputB && inputB !== e.target) inputB.value = state[propName];
+          saveStateToLocal();
+        };
+        if (inputA) inputA.addEventListener('input', handler);
+        if (inputB) inputB.addEventListener('input', handler);
+      }
+
+      bindTextSync(els.panelTitleInput, els.songTitleInput, 'title');
+      bindTextSync(els.panelArtistInput, els.artistInput, 'artist');
+      bindTextSync(els.panelCopyrightInput, els.copyrightInput, 'copyright');
+
+      if (els.creditInput) {
+        els.creditInput.addEventListener('input', (e) => {
+          state.credit = e.target.value;
+          saveStateToLocal();
+        });
+      }
+      if (els.footerNoteInput) {
+        els.footerNoteInput.addEventListener('input', (e) => {
+          state.footerNote = e.target.value;
+          saveStateToLocal();
+        });
+      }
+
+      if (els.measuresPerRowSelect) {
+        try {
+          const savedColumns = parseInt(localStorage.getItem('grille_measures_per_row') || '4', 10);
+          if ([4, 6, 8, 10].includes(savedColumns)) measuresPerRow = savedColumns;
+        } catch (e) {}
+        els.measuresPerRowSelect.value = String(measuresPerRow);
+        els.measuresPerRowSelect.addEventListener('change', (e) => {
+          const requested = parseInt(e.target.value, 10);
+          measuresPerRow = [4, 6, 8, 10].includes(requested) ? requested : 4;
+          try { localStorage.setItem('grille_measures_per_row', String(measuresPerRow)); } catch (err) {}
+          rebuildGridDOM();
+          renderFreeTexts();
+        });
+      }
+
+      if (els.presetSelect) {
+        els.presetSelect.addEventListener('change', (e) => applyPreset(e.target.value));
+      }
+      if (els.measuresCountInput) {
+        els.measuresCountInput.addEventListener('change', (e) => setMeasuresCount(e.target.value));
+      }
+      if (els.add4BarsBtn) els.add4BarsBtn.addEventListener('click', () => setMeasuresCount(state.measures.length + 4));
+      if (els.add8BarsBtn) els.add8BarsBtn.addEventListener('click', () => setMeasuresCount(state.measures.length + 8));
+      if (els.add16BarsBtn) els.add16BarsBtn.addEventListener('click', () => setMeasuresCount(state.measures.length + 16));
+
+      if (els.timeSignatureSelect) {
+        els.timeSignatureSelect.addEventListener('change', (e) => {
+          const sig = e.target.value;
+          if (sig === 'custom') {
+            updateMeter(state.beatsPerBar, `${state.beatsPerBar}/4`);
+            return;
+          }
+          const topBeat = parseInt(sig.split('/')[0], 10);
+          updateMeter(!Number.isNaN(topBeat) ? topBeat : state.beatsPerBar, sig);
+        });
+      }
+
+      if (els.beatsPerBarInput) {
+        els.beatsPerBarInput.addEventListener('change', (e) => {
+          const n = Math.max(2, Math.min(12, parseInt(e.target.value, 10) || 4));
+          const sig = n === 4 ? '4/4' : (n === 3 ? '3/4' : (n === 2 ? '2/4' : (n === 6 ? '6/8' : `${n}/4`)));
+          updateMeter(n, sig);
+        });
+      }
+
+      if (els.keySelect) {
+        els.keySelect.addEventListener('change', (e) => {
+          state.key = e.target.value;
+          refreshTargetKeySelect();
+          updateGridStats();
+          saveStateToLocal();
+          if (openMenuMeasureIndex >= 0 && floatingPopMenu) {
+            populateMeasurePopMenu(floatingPopMenu, openMenuMeasureIndex);
+          }
+        });
+      }
+
+      if (els.tempoInput) {
+        els.tempoInput.addEventListener('input', (e) => {
+          state.tempo = Math.max(40, Math.min(260, parseInt(e.target.value, 10) || 120));
+          updateGridStats();
+          saveStateToLocal();
+        });
+      }
+
+      if (els.repeatModeSelect) {
+        els.repeatModeSelect.addEventListener('change', (e) => {
+          state.repeatMode = e.target.value;
+          rebuildGridDOM();
+          saveStateToLocal();
+        });
+      }
+
+      if (els.addSeqItemBtn) {
+        els.addSeqItemBtn.addEventListener('click', () => addSequenceItem(false));
+      }
+
+      if (els.addSeqRestBtn) {
+        els.addSeqRestBtn.addEventListener('click', () => addSequenceItem(true));
+      }
+
+      if (els.seqChordInput) {
+        els.seqChordInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            addSequenceItem(false);
+          }
+        });
+      }
+
+      if (els.generateNormalizedGridBtn) {
+        els.generateNormalizedGridBtn.addEventListener('click', generateNormalizedGrid);
+      }
+
+      if (els.loadFromGridBtn) {
+        els.loadFromGridBtn.addEventListener('click', importCurrentGridToSequence);
+      }
+
+      if (els.clearSeqBtn) {
+        els.clearSeqBtn.addEventListener('click', () => {
+          state.chordSequence = [];
+          renderSequenceBuilder();
+          saveStateToLocal();
+          showToast("Séquence d'accords vidée");
+        });
+      }
+
+      if (els.chordInput) {
+        els.chordInput.addEventListener('input', (e) => {
+          const m = state.measures[state.selectedIndex];
+          if (!m) return;
+          const slot = Math.max(0, Math.min((m.chords ? m.chords.length : 1) - 1, state.selectedSlotIndex || 0));
+          m.chords[slot] = e.target.value;
+          delete m._divisionSource;
+          m.manualRepeat = false;
+          updateSingleCellDOM(state.selectedIndex);
+          if (state.selectedIndex + 1 < state.measures.length) {
+            updateSingleCellDOM(state.selectedIndex + 1);
+          }
+          saveStateToLocal();
+        });
+      }
+
+      if (els.divisionModeSelect) {
+        els.divisionModeSelect.addEventListener('change', (e) => {
+          const mode = e.target.value;
+          if (mode === 'custom') return;
+          const m = state.measures[state.selectedIndex];
+          if (!m) return;
+          applyDivisionToMeasure(m, mode, state.beatsPerBar);
+          state.selectedSlotIndex = 0;
+          updateSingleCellDOM(state.selectedIndex);
+          syncEditorInputs();
+          saveStateToLocal();
+        });
+      }
+
+      if (els.toggleRepeatBtn) {
+        els.toggleRepeatBtn.addEventListener('click', () => {
+          const m = state.measures[state.selectedIndex];
+          if (!m) return;
+          m.manualRepeat = !m.manualRepeat;
+          updateSingleCellDOM(state.selectedIndex);
+          commitDiscreteAction();
+        });
+      }
+
+      if (els.sectionSelect) {
+        els.sectionSelect.addEventListener('change', (e) => {
+          const m = state.measures[state.selectedIndex];
+          if (!m) return;
+          m.section = e.target.value;
+          updateSingleCellDOM(state.selectedIndex);
+          commitDiscreteAction();
+        });
+      }
+
+      if (els.measureKeySelect) {
+        els.measureKeySelect.addEventListener('change', (e) => {
+          const m = state.measures[state.selectedIndex];
+          if (!m) return;
+          m.keyChange = e.target.value;
+          updateSingleCellDOM(state.selectedIndex);
+          commitDiscreteAction();
+          if (openMenuMeasureIndex === state.selectedIndex && floatingPopMenu) {
+            populateMeasurePopMenu(floatingPopMenu, state.selectedIndex);
+          }
+          commitDiscreteAction();
+          showToast(m.keyChange ? `Changement de tonalité à la mesure ${state.selectedIndex + 1} : ${m.keyChange}` : `Tonalité rétablie à la mesure ${state.selectedIndex + 1}`);
+        });
+      }
+
+      if (els.addFreeTextBtn) {
+        els.addFreeTextBtn.addEventListener('click', addFreeTextBox);
+      }
+
+      document.querySelectorAll('.quick-chord-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const suffix = btn.getAttribute('data-suffix') || '';
+          const m = state.measures[state.selectedIndex];
+          if (!m) return;
+          const slot = Math.max(0, Math.min((m.chords ? m.chords.length : 1) - 1, state.selectedSlotIndex || 0));
+          const cur = String(m.chords[slot] || '').trim();
+          const { main, bass } = splitChordAndBass(cur);
+          const baseSource = main || getEffectiveKeyAtMeasure(state.selectedIndex);
+          const rootMatch = baseSource.match(/^([A-G][#b]?)/);
+          const root = rootMatch ? rootMatch[1] : baseSource;
+          m.chords[slot] = buildChordWithBass(root + suffix, bass);
+          m.manualRepeat = false;
+          updateSingleCellDOM(state.selectedIndex);
+          syncEditorInputs();
+          saveStateToLocal();
+        });
+      });
+
+      if (els.transposeDownBtn) els.transposeDownBtn.addEventListener('click', () => transposeAll(-1));
+      if (els.transposeUpBtn) els.transposeUpBtn.addEventListener('click', () => transposeAll(1));
+      if (els.playStopBtn) els.playStopBtn.addEventListener('click', togglePlayback);
+      if (els.exportPngBtn) els.exportPngBtn.addEventListener('click', exportAsPNG);
+      if (els.exportPdfBtn) els.exportPdfBtn.addEventListener('click', exportAsPDF);
+      if (els.copyTextBtn) els.copyTextBtn.addEventListener('click', copyGridAsText);
+      if (els.printBtn) els.printBtn.addEventListener('click', () => window.print());
+
+      document.addEventListener('click', (ev) => {
+        if (!floatingPopMenu) return;
+        const clickedInsideMenu = floatingPopMenu.contains(ev.target);
+        const clickedMeasure = ev.target.closest ? ev.target.closest('.measure-cell') : null;
+        if (!clickedInsideMenu && !clickedMeasure) {
+          closeMeasurePopMenu();
+        }
+      });
+      document.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Escape' && floatingPopMenu) {
+          closeMeasurePopMenu();
+        }
+      });
+
+      /* =====================================================================
+         v3 · AJOUTS : validation des accords, tonalités mineures, saut de tonalité,
+         capo, audio précis + accords, vrai PDF, annuler/rétablir, bibliothèque JSON
+         ===================================================================== */
+      const MAJ_KEYS = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
+      const MIN_KEYS = ['Cm', 'C#m', 'Dm', 'Ebm', 'Em', 'Fm', 'F#m', 'Gm', 'G#m', 'Am', 'Bbm', 'Bm'];
+      const ALL_KEYS = MAJ_KEYS.concat(MIN_KEYS);
+      const FR_MAJ = ['Do', 'Réb', 'Ré', 'Mib', 'Mi', 'Fa', 'Fa#', 'Sol', 'Lab', 'La', 'Sib', 'Si'];
+      const FR_MIN = ['Do', 'Do#', 'Ré', 'Mib', 'Mi', 'Fa', 'Fa#', 'Sol', 'Sol#', 'La', 'Sib', 'Si'];
+      const NOTE_ALIAS = { 'E#': 'F', 'B#': 'C', 'Cb': 'B', 'Fb': 'E' };
+      const mod12 = (n) => ((n % 12) + 12) % 12;
+      // Un accord valide : fondamentale + qualités connues + basse facultative. Tout le reste (Fine, Coda, D.S., N.C., x2...) est du texte libre.
+      const CHORD_RE = /^([A-G][#b]?)((?:maj|min|dim|aug|sus|add|alt|m|M|Δ|ø|°|º|\+|\d{1,2}|[#b]\d{1,2}|\([^)]*\))*)(?:\/([A-G][#b]?))?$/;
+      const pcOfRoot = (r) => { r = NOTE_ALIAS[r] || r; let i = CHROMATIC_SHARP.indexOf(r); if (i < 0) i = CHROMATIC_FLAT.indexOf(r); return i; };
+      const keyLabel = (k) => { const m = /^([A-G][#b]?)(m?)$/.exec(k); if (!m) return k; const i = pcOfRoot(m[1]); return m[2] ? `${FR_MIN[i]} mineur (${k})` : `${FR_MAJ[i]} (${k})`; };
+
+      // Gammes de suggestion des tonalités mineures (mineur naturel : i7, iiø7, IIImaj7, iv7, v7, VImaj7, VII7)
+      MIN_KEYS.forEach((k, i) => {
+        const flat = FLAT_KEYS.includes(k), N = flat ? CHROMATIC_FLAT : CHROMATIC_SHARP, n = (o) => N[mod12(i + o)];
+        KEY_SCALES[k] = [n(0) + 'm7', n(2) + 'm7b5', n(3) + 'maj7', n(5) + 'm7', n(7) + 'm7', n(8) + 'maj7', n(10) + '7'];
+      });
+      // Options mineures dans les sélecteurs de tonalité
+      [['keySelect', ''], ['measureKeySelect', 'Moduler -> ']].forEach(([id, prefix]) => {
+        const sel = document.getElementById(id); if (!sel) return;
+        const og = document.createElement('optgroup'); og.label = 'Tonalités mineures';
+        MIN_KEYS.forEach((k) => { const o = document.createElement('option'); o.value = k; o.textContent = prefix + keyLabel(k); og.appendChild(o); });
+        sel.appendChild(og);
+      });
+
+      // Saut direct vers une tonalité cible
+      function refreshTargetKeySelect() {
+        const sel = document.getElementById('targetKeySelect'); if (!sel) return;
+        const minor = /m$/.test(state.key), list = minor ? MIN_KEYS : MAJ_KEYS;
+        sel.innerHTML = '';
+        const head = document.createElement('option'); head.value = ''; head.textContent = 'Transposer vers…'; sel.appendChild(head);
+        list.forEach((k) => { if (k === state.key) return; const o = document.createElement('option'); o.value = k; o.textContent = '→ ' + keyLabel(k); sel.appendChild(o); });
+      }
+      const targetSel = document.getElementById('targetKeySelect');
+      if (targetSel) targetSel.addEventListener('change', (e) => {
+        const to = e.target.value; if (!to) return;
+        const from = /^([A-G][#b]?)/.exec(state.key), dst = /^([A-G][#b]?)/.exec(to);
+        let d = mod12(pcOfRoot(dst[1]) - pcOfRoot(from[1])); if (d > 6) d -= 12;
+        if (d) { transposeAll(d); state.key = to; syncEditorInputs(); saveStateToLocal(); }
+        e.target.value = '';
+      });
+      const chordInEl = document.getElementById('chordInput');
+      if (chordInEl) chordInEl.addEventListener('change', (e) => {
+        const v = e.target.value.trim();
+        if (v && !v.split('·').every((p) => CHORD_RE.test(p.trim()))) showToast(`« ${v} » n'est pas un accord reconnu : affiché tel quel, jamais transposé`, 3200);
+      });
+
+      // ---------- Conseil de capo (formes les plus faciles) ----------
+      const EASY = new Set(['C', 'D', 'E', 'G', 'A', 'Am', 'Em', 'Dm', 'E7', 'A7', 'D7', 'G7', 'C7', 'B7', 'Am7', 'Em7', 'Dm7', 'Cmaj7', 'Fmaj7', 'Gmaj7', 'Dsus2', 'Dsus4', 'Asus2', 'Asus4', 'Esus4', 'Cadd9', 'Gsus4']);
+      const normQ = (q) => q.replace(/^min/, 'm').replace(/^-/, 'm').replace(/^(M7|Δ7?)/, 'maj7').replace(/^maj$/, '').replace(/^sus$/, 'sus4');
+      function collectChords() {
+        const out = [];
+        state.measures.forEach((m) => (m.chords || []).forEach((c) => String(c || '').split('·').forEach((p) => { const mm = CHORD_RE.exec(p.trim()); if (mm) out.push({ pc: pcOfRoot(mm[1]), qual: mm[2] || '' }); })));
+        return out;
+      }
+      function updateCapoAdvice() {
+        const el = document.getElementById('capoAdvice'); if (!el) return;
+        const ch = collectChords(); if (!ch.length) { el.textContent = ''; return; }
+        const res = [];
+        for (let k = 0; k <= 7; k++) {
+          const shapes = [...new Set(ch.map((c) => CHROMATIC_SHARP[mod12(c.pc - k)] + normQ(c.qual)))];
+          const easy = shapes.filter((s) => EASY.has(s)).length;
+          res.push({ k, shapes, easy, score: easy / shapes.length });
+        }
+        res.sort((a, b) => b.score - a.score || a.k - b.k);
+        const b = res[0];
+        el.textContent = b.k === 0 ? `Capo : aucun nécessaire (${b.easy}/${b.shapes.length} formes ouvertes)`
+          : `Capo conseillé : case ${b.k} → formes ${b.shapes.slice(0, 10).join(' ')} (${b.easy}/${b.shapes.length} formes ouvertes)`;
+      }
+
+      // ---------- Audio précis (horloge audio) + accords ----------
+      const PB = { timer: null, raf: 0, next: 0, m: 0, s: 0, b: 0, q: [], voices: [] };
+      const chordsOn = () => { const c = document.getElementById('playChordsChk'); return !c || c.checked; };
+      const bpmNow = () => Math.max(40, Math.min(260, parseInt(state.tempo, 10) || 120));
+      function ensureAudio() {
+        if (!audioCtx) { const C = window.AudioContext || window.webkitAudioContext; if (C) audioCtx = new C(); }
+        if (audioCtx && !audioCtx._bus) {
+          const g = audioCtx.createGain(); g.gain.value = 0.9;
+          const comp = audioCtx.createDynamicsCompressor(); g.connect(comp); comp.connect(audioCtx.destination);
+          audioCtx._bus = g;
+        }
+        return audioCtx;
+      }
+      function clickAt(t, level) {
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = 'triangle'; o.frequency.value = level === 2 ? 920 : level === 1 ? 740 : 560;
+        const peak = level === 2 ? 0.11 : level === 1 ? 0.075 : 0.045;
+        g.gain.setValueAtTime(peak, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.06);
+        o.connect(g); g.connect(audioCtx._bus); o.start(t); o.stop(t + 0.08);
+      }
+      function chordMidis(name) {
+        const m = CHORD_RE.exec(String(name || '').split('·')[0].trim()); if (!m) return null;
+        const pc = pcOfRoot(m[1]), q = m[2] || '';
+        let third = 4, fifth = 7, sev = null; const extra = [];
+        if (/^(m(?!aj)|min|-)/.test(q)) third = 3;
+        if (/dim|°|º/.test(q)) { third = 3; fifth = 6; if (/7/.test(q)) sev = 9; }
+        if (/ø|m7b5|m7\(b5\)/.test(q)) { third = 3; fifth = 6; sev = 10; }
+        if (/aug|\+/.test(q)) fifth = 8;
+        if (/sus2/.test(q)) third = 2; else if (/sus/.test(q)) third = 5;
+        const maj7 = /maj|Δ|M(?![a-z])/.test(q);
+        if (maj7 && /7|9|11|13/.test(q)) sev = 11; else if (sev === null && /7|9|11|13/.test(q) && !/add/.test(q)) sev = 10;
+        if (/(^|[^\d])6/.test(q) && sev === null) sev = 9;
+        if (/b5/.test(q) && !/m7b5|ø/.test(q)) fifth = 6; if (/#5/.test(q)) fifth = 8;
+        if (/b9/.test(q)) extra.push(13); if (/#9/.test(q)) extra.push(15);
+        if (/(^|[^b#])9/.test(q)) extra.push(14); if (/11/.test(q)) extra.push(17); if (/13/.test(q)) extra.push(21);
+        let iv = /^5$/.test(q) ? [0, 7] : [0, third, fifth].concat(sev === null ? [] : [sev], extra);
+        iv = [...new Set(iv)].sort((a, b) => a - b);
+        const base = 48 + mod12(pc + 3) - 3, bassPc = m[3] ? pcOfRoot(m[3]) : pc;
+        return { tones: iv.map((i) => base + i), bass: 36 + mod12(bassPc + 3) - 3 };
+      }
+      const freqOf = (m) => 440 * Math.pow(2, (m - 69) / 12);
+      function padNote(f, t, dur, vol, type) {
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain(), end = t + Math.max(0.15, dur);
+        o.type = type; o.frequency.value = f;
+        g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.02);
+        g.gain.setTargetAtTime(vol * 0.55, t + 0.02, 0.35); g.gain.setTargetAtTime(0.0001, end - 0.06, 0.04);
+        o.connect(g); g.connect(audioCtx._bus); o.start(t); o.stop(end + 0.3);
+        const entry = { g, o, stopped: false };
+        o.onended = () => { entry.stopped = true; };
+        PB.voices.push(entry);
+        if (PB.voices.length > 80) {
+          const evicted = PB.voices.splice(0, 40);
+          const now = audioCtx.currentTime;
+          evicted.forEach((v) => {
+            if (v.stopped) return;
+            try { v.g.gain.cancelScheduledValues(now); v.g.gain.setValueAtTime(0.0001, now); v.o.stop(now + 0.02); v.stopped = true; } catch (e) {}
+          });
+        }
+      }
+      function playChordAt(name, t, dur) {
+        const c = chordMidis(name); if (!c) return;
+        const vol = 0.16 / Math.sqrt(c.tones.length);
+        c.tones.forEach((m) => padNote(freqOf(m), t, dur, vol, 'triangle'));
+        padNote(freqOf(c.bass), t, dur, 0.13, 'sine');
+      }
+      function schedule() {
+        if (!state.isPlaying || !audioCtx) return;
+        while (PB.next < audioCtx.currentTime + 0.15) {
+          const mc = state.measures.length; if (!mc) { stopPlayback(); return; }
+          if (PB.m >= mc) PB.m = 0;
+          const m = state.measures[PB.m], durs = Array.isArray(m.durations) && m.durations.length ? m.durations : [state.beatsPerBar];
+          if (PB.s >= durs.length) { PB.s = 0; PB.b = 0; }
+          let beatInMeasure = PB.b; for (let i = 0; i < PB.s; i++) beatInMeasure += durs[i] || 1;
+          let level = 0;
+          if (beatInMeasure === 0) level = 2; else if (state.timeSignature === '6/8' && beatInMeasure === 3) level = 1; else if (state.beatsPerBar === 4 && beatInMeasure === 2) level = 1;
+          clickAt(PB.next, level);
+          if (PB.b === 0 && chordsOn()) playChordAt((m.chords || [])[PB.s], PB.next, (durs[PB.s] || 1) * 60 / bpmNow());
+          PB.q.push({ t: PB.next, m: PB.m, s: PB.s });
+          PB.b++;
+          if (PB.b >= (durs[PB.s] || 1)) { PB.b = 0; PB.s++; if (PB.s >= durs.length) { PB.s = 0; PB.m = (PB.m + 1) % mc; } }
+          PB.next += 60 / bpmNow();
+        }
+      }
+      function uiLoop() {
+        if (!state.isPlaying) return;
+        let last = null; while (PB.q.length && PB.q[0].t <= audioCtx.currentTime) last = PB.q.shift();
+        if (last && (state.playMeasureIndex !== last.m || state.playSlotIndex !== last.s)) { state.playMeasureIndex = last.m; state.playSlotIndex = last.s; updateAllSelectionClasses(); }
+        PB.raf = requestAnimationFrame(uiLoop);
+      }
+      function stopPlayback() {
+        state.isPlaying = false; state.playMeasureIndex = -1; state.playSlotIndex = -1;
+        if (PB.timer) { clearInterval(PB.timer); PB.timer = null; }
+        cancelAnimationFrame(PB.raf); PB.q.length = 0;
+        if (audioCtx) { const now = audioCtx.currentTime; PB.voices.forEach((v) => { if (v.stopped) return; try { v.g.gain.cancelScheduledValues(now); v.g.gain.setTargetAtTime(0.0001, now, 0.03); v.o.stop(now + 0.25); v.stopped = true; } catch (e) {} }); }
+        PB.voices.length = 0;
+        if (els.playStopLabel) els.playStopLabel.textContent = 'Écouter';
+        updateAllSelectionClasses();
+      }
+      function togglePlayback() {
+        if (state.isPlaying) { stopPlayback(); return; }
+        if (!state.measures.length) return;
+        const ctx = ensureAudio(); if (!ctx) { showToast('Audio indisponible sur cet appareil', 3000); return; }
+        state.isPlaying = true; if (els.playStopLabel) els.playStopLabel.textContent = 'Stop';
+        PB.m = Math.max(0, Math.min(state.measures.length - 1, state.selectedIndex || 0)); PB.s = 0; PB.b = 0; PB.q.length = 0;
+        const go = () => { if (!state.isPlaying) return; PB.next = ctx.currentTime + 0.08; PB.timer = setInterval(schedule, 25); schedule(); PB.raf = requestAnimationFrame(uiLoop); };
+        if (ctx.state === 'suspended') ctx.resume().then(go, go); else go();
+      }
+      const chordsChk = document.getElementById('playChordsChk');
+      if (chordsChk) { try { chordsChk.checked = localStorage.getItem('grille_play_chords') !== '0'; } catch (e) {} chordsChk.addEventListener('change', () => { try { localStorage.setItem('grille_play_chords', chordsChk.checked ? '1' : '0'); } catch (e) {} }); }
+
+      // ---------- Vrai PDF téléchargeable (JPEG intégrés, sans fenêtre contextuelle) ----------
+      function dataUrlToBytes(u) { const b = atob(u.split(',')[1]), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; }
+      function pdfHexTitle(s) {
+        let h = 'FEFF'; for (const ch of String(s || 'Grille')) { let c = ch.codePointAt(0); if (c > 0xFFFF) { c -= 0x10000; h += ((0xD800 + (c >> 10)).toString(16)).padStart(4, '0') + ((0xDC00 + (c & 1023)).toString(16)).padStart(4, '0'); } else h += c.toString(16).padStart(4, '0'); }
+        return '<' + h + '>';
+      }
+      function buildPdf(pages, title) {
+        const enc = new TextEncoder(), chunks = [], offs = []; let len = 0;
+        const put = (d) => { const b = typeof d === 'string' ? enc.encode(d) : d; chunks.push(b); len += b.length; };
+        const W = 841.89, H = 595.28, M = 28, n = pages.length, N = 3 + 3 * n;
+        put(new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d, 0x31, 0x2e, 0x34, 0x0a, 0x25, 0xe2, 0xe3, 0xcf, 0xd3, 0x0a]));
+        const begin = (id) => { offs[id] = len; put(id + ' 0 obj\n'); };
+        begin(1); put('<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+        begin(2); put(`<< /Type /Pages /Count ${n} /Kids [${pages.map((_, i) => (4 + 3 * i) + ' 0 R').join(' ')}] >>\nendobj\n`);
+        begin(3); put(`<< /Title ${pdfHexTitle(title)} /Producer (Generateur de grille d'accords) >>\nendobj\n`);
+        pages.forEach((p, i) => {
+          const s = Math.min((W - 2 * M) / p.w, (H - 2 * M) / p.h), dw = p.w * s, dh = p.h * s, x = (W - dw) / 2, y = H - M - dh;
+          const content = `q ${dw.toFixed(2)} 0 0 ${dh.toFixed(2)} ${x.toFixed(2)} ${y.toFixed(2)} cm /Im0 Do Q`;
+          begin(4 + 3 * i); put(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /XObject << /Im0 ${6 + 3 * i} 0 R >> >> /Contents ${5 + 3 * i} 0 R >>\nendobj\n`);
+          begin(5 + 3 * i); put(`<< /Length ${content.length} >>\nstream\n${content}\nendstream\nendobj\n`);
+          begin(6 + 3 * i); put(`<< /Type /XObject /Subtype /Image /Width ${p.w} /Height ${p.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${p.bytes.length} >>\nstream\n`); put(p.bytes); put('\nendstream\nendobj\n');
+        });
+        const xref = len; put(`xref\n0 ${N + 1}\n0000000000 65535 f \n`);
+        for (let id = 1; id <= N; id++) put(String(offs[id]).padStart(10, '0') + ' 00000 n \n');
+        put(`trailer\n<< /Size ${N + 1} /Root 1 0 R /Info 3 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
+        return new Blob(chunks, { type: 'application/pdf' });
+      }
+      const fileStem = () => (state.title || 'grille').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w-]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 50) || 'grille';
+      function downloadBlob(blob, name) {
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+        document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      }
+      function exportAsPDF() {
+        try {
+          const bars = 16, total = Math.max(1, state.measures.length), pages = Math.ceil(total / bars), imgs = [];
+          for (let p = 0; p < pages; p++) {
+            const c = renderPageToCanvas({ startMeasure: p * bars, endMeasure: Math.min(state.measures.length, (p + 1) * bars), isLastPage: p === pages - 1, pageNum: p + 1, totalPages: pages });
+            imgs.push({ w: c.width, h: c.height, bytes: dataUrlToBytes(c.toDataURL('image/jpeg', 0.94)) });
+          }
+          downloadBlob(buildPdf(imgs, state.title), fileStem() + '.pdf');
+          showToast('PDF créé : fichier téléchargé');
+        } catch (err) { exportAsPdfPopup(); }
+      }
+
+      // ---------- Validation stricte des données importées / restaurées ----------
+      const SECTION_OK = ['', 'A', 'B', 'C', 'Intro', 'Outro'];
+      const clampNum = (v, lo, hi, d) => { v = Number(v); return Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d; };
+      const s2 = (v, n) => (typeof v === 'string' ? v.slice(0, n) : '');
+      function sanitizePayload(saved) {
+        if (!saved || typeof saved !== 'object' || !Array.isArray(saved.measures) || !saved.measures.length) return null;
+        const bpb = Math.round(clampNum(saved.beatsPerBar, 2, 12, 4));
+        const measures = normalizeMeasureList(saved.measures.slice(0, MAX_MEASURES), bpb);
+        if (!measures.length) return null;
+        measures.forEach((m) => {
+          m.chords = (m.chords || []).map((c) => s2(String(c == null ? '' : c), 24));
+          m.section = SECTION_OK.includes(m.section) ? m.section : '';
+          m.keyChange = ALL_KEYS.includes(m.keyChange) ? m.keyChange : '';
+        });
+        return {
+          title: s2(saved.title, 200), artist: s2(saved.artist, 200), credit: s2(saved.credit, 200), footerNote: s2(saved.footerNote, 300), copyright: s2(saved.copyright, 200),
+          beatsPerBar: bpb, timeSignature: /^\d{1,2}\/\d{1,2}$/.test(saved.timeSignature) ? saved.timeSignature : '4/4',
+          key: ALL_KEYS.includes(saved.key) ? saved.key : 'C', repeatMode: saved.repeatMode === 'off' ? 'off' : 'auto', tempo: Math.round(clampNum(saved.tempo, 40, 260, 120)),
+          measures,
+          freeTexts: (Array.isArray(saved.freeTexts) ? saved.freeTexts : []).filter((f) => f && typeof f.id === 'string' && /^[\w-]{1,48}$/.test(f.id)).slice(0, 60)
+            .map((f) => ({ id: f.id, text: s2(f.text, 400), x: clampNum(f.x, -50, 2000, 20), y: clampNum(f.y, -50, 3000, 20) })),
+          chordSequence: (Array.isArray(saved.chordSequence) ? saved.chordSequence : []).filter((i) => i && typeof i === 'object').slice(0, MAX_SEQUENCE_EVENTS)
+            .map((i) => ({ chord: s2(String(i.chord == null ? '' : i.chord), 24).trim(), beats: Math.round(clampNum(i.beats, 1, 64, 1)), measureIndex: typeof i.measureIndex === 'number' ? i.measureIndex : undefined,
+              section: SECTION_OK.includes(i.section) ? i.section : '', keyChange: ALL_KEYS.includes(i.keyChange) ? i.keyChange : '', manualRepeat: Boolean(i.manualRepeat) }))
+        };
+      }
+      function applyPayload(p) {
+        stopPlayback();
+        Object.assign(state, { title: p.title, artist: p.artist, credit: p.credit, footerNote: p.footerNote, copyright: p.copyright, beatsPerBar: p.beatsPerBar, timeSignature: p.timeSignature,
+          key: p.key, repeatMode: p.repeatMode, tempo: p.tempo, measures: p.measures, freeTexts: p.freeTexts, chordSequence: p.chordSequence, selectedIndex: 0, selectedSlotIndex: 0, selectedFreeTextId: null });
+        rebuildGridDOM(); renderSequenceBuilder(); renderFreeTexts(); syncEditorInputs(); updateGridStats(); saveStateToLocal();
+      }
+
+      // ---------- Annuler / Rétablir ----------
+      const HIST = { stack: [], pos: -1 };
+      function histButtons() {
+        const u = document.getElementById('undoBtn'), r = document.getElementById('redoBtn');
+        if (u) u.disabled = HIST.pos <= 0; if (r) r.disabled = HIST.pos >= HIST.stack.length - 1;
+      }
+      function recordHistory() {
+        const snap = JSON.stringify(buildPersistPayload(), (k, v) => (k === 'savedAt' ? undefined : v));
+        if (HIST.stack[HIST.pos] === snap) return;
+        HIST.stack = HIST.stack.slice(0, HIST.pos + 1); HIST.stack.push(snap);
+        if (HIST.stack.length > 80) HIST.stack.shift();
+        HIST.pos = HIST.stack.length - 1; histButtons();
+      }
+      function stepHistory(d) {
+        const np = HIST.pos + d; if (np < 0 || np >= HIST.stack.length) return;
+        const p = sanitizePayload(JSON.parse(HIST.stack[np])); if (!p) return;
+        HIST.pos = np; applyPayload(p); histButtons(); showToast(d < 0 ? 'Annulé' : 'Rétabli', 1200);
+      }
+      const undoBtn = document.getElementById('undoBtn'), redoBtn = document.getElementById('redoBtn');
+      if (undoBtn) undoBtn.addEventListener('click', () => stepHistory(-1));
+      if (redoBtn) redoBtn.addEventListener('click', () => stepHistory(1));
+      document.addEventListener('keydown', (e) => {
+        if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+        const t = e.target, typing = t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable);
+        if (typing) return;
+        const k = e.key.toLowerCase();
+        if (k === 'z' && !e.shiftKey) { e.preventDefault(); stepHistory(-1); } else if (k === 'y' || (k === 'z' && e.shiftKey)) { e.preventDefault(); stepHistory(1); }
+      });
+
+      // ---------- Bibliothèque de grilles + export / import JSON ----------
+      const LIB_KEY = 'grille_accords_library_v1', CUR_KEY = 'grille_accords_current_lib';
+      const el$ = (id) => document.getElementById(id);
+      const mk = (tag, props, ...kids) => {
+        const e = document.createElement(tag);
+        for (const [k, v] of Object.entries(props || {})) { if (v == null || v === false) continue; if (k === 'class') e.className = v; else if (k.startsWith('on') && typeof v === 'function') e.addEventListener(k.slice(2), v); else e.setAttribute(k, v === true ? '' : v); }
+        kids.flat().forEach((c) => { if (c != null && c !== false) e.append(c.nodeType ? c : document.createTextNode(String(c))); });
+        return e;
+      };
+      const newLibId = () => 'lib_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      const SAFE_ID = /^[\w-]{1,48}$/;
+      function cleanEntry(e) {
+        if (!e || typeof e !== 'object') return null;
+        const payload = sanitizePayload(e.payload); if (!payload) return null;
+        return { id: typeof e.id === 'string' && SAFE_ID.test(e.id) ? e.id : newLibId(), name: s2(e.name, 120).trim() || payload.title || 'Sans titre', savedAt: clampNum(e.savedAt, 0, 4e12, Date.now()), payload };
+      }
+      function readLibrary() { try { const raw = JSON.parse(localStorage.getItem(LIB_KEY)); return Array.isArray(raw) ? raw.slice(0, 300).map(cleanEntry).filter(Boolean) : []; } catch (e) { return []; } }
+      let library = readLibrary(), libBackup = null, currentLibId = null;
+      try { currentLibId = localStorage.getItem(CUR_KEY) || null; } catch (e) {}
+      if (currentLibId && !library.some((x) => x.id === currentLibId)) currentLibId = null;
+      function writeLibrary() {
+        try { localStorage.setItem(LIB_KEY, JSON.stringify(library)); return true; }
+        catch (e) { showToast('Bibliothèque : stockage saturé. Exportez une sauvegarde JSON.', 4000); return false; }
+      }
+      const setCurrent = (id) => { currentLibId = id; try { if (id) localStorage.setItem(CUR_KEY, id); else localStorage.removeItem(CUR_KEY); } catch (e) {} };
+      const nowPayload = () => sanitizePayload(JSON.parse(JSON.stringify(buildPersistPayload())));
+      function afterChange() {
+        recordHistory(); updateCapoAdvice();
+        if (currentLibId) { const e = library.find((x) => x.id === currentLibId); if (e) { const p = nowPayload(); if (p) { e.payload = p; e.savedAt = Date.now(); if (state.title) e.name = state.title.slice(0, 120); writeLibrary(); } } }
+      }
+      function askChoice(msg, buttons) {
+        return new Promise((res) => {
+          const d = el$('v3Confirm'); el$('v3Msg').textContent = msg; const box = el$('v3Btns'); box.textContent = '';
+          const done = (v) => { d.oncancel = null; closeDlg(d); res(v); };
+          buttons.forEach((b) => box.append(mk('button', { type: 'button', class: 'touch-btn v3-btn ' + (b.cls || ''), onclick: () => done(b.value) }, b.label)));
+          d.oncancel = () => res(null); openDlg(d);
+        });
+      }
+      const openDlg = (d) => (d.showModal ? d.showModal() : d.setAttribute('open', ''));
+      const closeDlg = (d) => (d.close ? d.close() : d.removeAttribute('open'));
+      const fmtDate = (t) => new Date(t).toLocaleDateString('fr-FR') + ' ' + new Date(t).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+      function renderLibrary() {
+        const list = el$('libList'); list.textContent = '';
+        el$('libInfo').textContent = library.length ? `${library.length} grille(s) enregistrée(s) dans ce navigateur.` + (currentLibId ? ' La grille ouverte est mise à jour automatiquement.' : '') : 'Aucune grille enregistrée : utilisez « Enregistrer la grille actuelle ».';
+        el$('libUndoImportBtn').hidden = !libBackup;
+        library.slice().sort((a, b) => b.savedAt - a.savedAt).forEach((e) => {
+          list.append(mk('div', { class: 'v3-item' + (e.id === currentLibId ? ' v3-current' : '') },
+            mk('div', { class: 'v3-item-main' }, mk('strong', {}, e.name), mk('small', {}, ` ${e.payload.measures.length} mesures · ${e.payload.key} · ${e.payload.tempo} BPM · ${fmtDate(e.savedAt)}`)),
+            mk('div', { class: 'v3-row' },
+              mk('button', { type: 'button', class: 'touch-btn v3-btn', onclick: () => { setCurrent(e.id); applyPayload(e.payload); closeDlg(el$('libraryDialog')); showToast('Grille ouverte (Ctrl+Z / ↶ pour revenir à la précédente)', 3200); } }, 'Ouvrir'),
+              mk('button', { type: 'button', class: 'touch-btn v3-btn', onclick: () => { const c = cleanEntry({ ...e, id: newLibId(), name: e.name + ' (copie)', savedAt: Date.now() }); library.push(c); writeLibrary(); renderLibrary(); } }, 'Dupliquer'),
+              mk('button', { type: 'button', class: 'touch-btn v3-btn', onclick: () => exportJson([e], e.name) }, 'Exporter'),
+              mk('button', { type: 'button', class: 'touch-btn v3-btn v3-danger', onclick: async () => { if (await askChoice(`Supprimer « ${e.name} » de la bibliothèque ?`, [{ label: 'Annuler', value: false }, { label: 'Supprimer', value: true, cls: 'v3-danger' }])) { library = library.filter((x) => x.id !== e.id); if (currentLibId === e.id) setCurrent(null); writeLibrary(); renderLibrary(); } } }, 'Supprimer'))));
+        });
+      }
+      function saveCurrentToLibrary(asNew) {
+        const p = nowPayload(); if (!p) return;
+        const ex = !asNew && currentLibId && library.find((x) => x.id === currentLibId);
+        if (ex) { ex.payload = p; ex.savedAt = Date.now(); ex.name = state.title || ex.name; }
+        else { const e = { id: newLibId(), name: (state.title || 'Sans titre').slice(0, 120), savedAt: Date.now(), payload: p }; library.push(e); setCurrent(e.id); }
+        if (writeLibrary()) showToast(ex ? 'Grille mise à jour dans la bibliothèque' : 'Grille enregistrée dans la bibliothèque', 2200);
+        renderLibrary();
+      }
+      function exportJson(entries, name) {
+        const data = { app: 'grille-accords', version: 3, exportedAt: new Date().toISOString(), entries };
+        downloadBlob(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }), (entries.length === 1 ? (name || 'grille').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w-]+/g, '_').slice(0, 50) : 'bibliotheque-grilles') + '.json');
+        showToast('Fichier JSON exporté', 2000);
+      }
+      function entriesFromJson(raw) {
+        if (Array.isArray(raw)) return raw.map(cleanEntry).filter(Boolean);
+        if (!raw || typeof raw !== 'object') return [];
+        if (Array.isArray(raw.entries)) return raw.entries.slice(0, 300).map(cleanEntry).filter(Boolean);
+        if (raw.payload) { const e = cleanEntry(raw); return e ? [e] : []; }
+        if (Array.isArray(raw.measures)) { const e = cleanEntry({ name: raw.title, payload: raw }); return e ? [e] : []; }   // ancien format : une grille seule
+        return [];
+      }
+      async function importFile(file) {
+        if (!file) return;
+        if (file.size > 8e6) { showToast('Fichier trop volumineux (8 Mo max)', 3000); return; }
+        let imported = [];
+        try { imported = entriesFromJson(JSON.parse(await file.text())); } catch (e) {}
+        if (!imported.length) { showToast('Fichier invalide : aucune grille reconnue', 3200); return; }
+        const opts = [{ label: 'Annuler', value: null }, { label: 'Ajouter à la bibliothèque', value: 'merge' }, { label: 'Remplacer la bibliothèque', value: 'replace', cls: 'v3-danger' }];
+        if (imported.length === 1) opts.splice(1, 0, { label: 'Ouvrir dans l\'éditeur', value: 'open' });
+        const c = await askChoice(`Le fichier contient ${imported.length} grille(s). Votre bibliothèque en contient ${library.length}.`, opts);
+        if (!c) return;
+        if (c === 'open') { applyPayload(imported[0].payload); setCurrent(null); closeDlg(el$('libraryDialog')); showToast('Grille importée (annulable avec ↶)', 2800); return; }
+        libBackup = JSON.stringify(library);
+        if (c === 'replace') { library = imported; setCurrent(null); }
+        else { const ids = new Set(library.map((x) => x.id)); imported.forEach((e) => { while (ids.has(e.id)) e.id = newLibId(); ids.add(e.id); library.push(e); }); }
+        writeLibrary(); renderLibrary(); showToast(`${imported.length} grille(s) importée(s)`, 2600);
+      }
+      function wireLibrary() {
+        const D = el$('libraryDialog'); if (!D) return;
+        el$('libraryBtn').addEventListener('click', () => { renderLibrary(); openDlg(D); });
+        el$('libClose').addEventListener('click', () => closeDlg(D));
+        el$('libSaveBtn').addEventListener('click', () => saveCurrentToLibrary(false));
+        el$('libSaveNewBtn').addEventListener('click', () => saveCurrentToLibrary(true));
+        el$('libNewBtn').addEventListener('click', () => {
+          const p = sanitizePayload({ measures: Array.from({ length: 16 }, () => ({ chords: [''], durations: [4] })), beatsPerBar: 4, timeSignature: '4/4', key: 'C', tempo: 120, copyright: state.copyright });
+          setCurrent(null); applyPayload(p); closeDlg(D); showToast('Nouvelle grille vide (annulable avec ↶)', 2600);
+        });
+        el$('libExportAllBtn').addEventListener('click', () => { if (!library.length) { showToast('Rien à exporter', 2000); return; } exportJson(library); });
+        el$('libImportBtn').addEventListener('click', () => el$('libFileInput').click());
+        el$('libFileInput').addEventListener('change', (e) => { const f = e.target.files[0]; e.target.value = ''; importFile(f); });
+        el$('libUndoImportBtn').addEventListener('click', () => { try { library = JSON.parse(libBackup).map(cleanEntry).filter(Boolean); } catch (e) {} libBackup = null; writeLibrary(); renderLibrary(); showToast('Import annulé', 2000); });
+      }
+      wireLibrary();
+      refreshTargetKeySelect(); histButtons();
+
+      (function () {
+        const wrap = document.getElementById('seqInfoWrap');
+        const btn = document.getElementById('seqInfoBtn');
+        if (!wrap || !btn) return;
+        const setOpen = (open) => {
+          wrap.classList.toggle('is-open', open);
+          btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        };
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          setOpen(!wrap.classList.contains('is-open'));
+        });
+        document.addEventListener('click', (e) => {
+          if (!wrap.contains(e.target)) setOpen(false);
+        });
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') setOpen(false);
+        });
+      })();
+
+      // Initialisation (100% hors ligne + sauvegarde locale v2)
+      loadStateFromLocal();
+      renderSequenceBuilder();
+      rebuildGridDOM();
+      renderFreeTexts();
+      syncEditorInputs();
+      updateGridStats();
+      refreshTargetKeySelect();
+      afterChange();
+    })();
+  </script>
+</body>
+</html>
