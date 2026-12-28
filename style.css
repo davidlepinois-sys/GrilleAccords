@@ -838,7 +838,7 @@
     .v3-item-main small { color: #78716c; }
     .v3-current { border-color: #059669; background: #ecfdf5; }
     .v3-note { font-size: .78rem; color: #78716c; margin: 8px 0 0; }
-    #capoAdvice { text-align: center; font-size: .78rem; font-weight: 700; color: #57534e; padding-bottom: 4px; }
+    #capoAdvice { text-align: left; font-size: .78rem; font-weight: 700; color: #57534e; padding: 2px 4px 6px; }
     button:disabled { opacity: .4; cursor: default; }
     @media print { .v3-dialog, #capoAdvice { display: none !important; } }
 
