@@ -190,7 +190,9 @@
           <option value="2" selected>×2</option>
           <option value="3">×3</option>
           <option value="4">×4</option>
+          <option value="custom">Autre…</option>
         </select>
+        <input id="repeatCountCustomInput" type="number" min="2" max="99" value="5" aria-label="Nombre de reprises personnalisé" title="Saisie libre du nombre de reprises (2 à 99)" class="touch-input repeat-custom-input rounded-xl border border-amber-400 bg-amber-50 px-2 text-xs font-extrabold text-amber-950" hidden />
 
         <div class="flex items-center gap-1.5 border-l border-stone-200 pl-2">
           <span id="multiSelectBadge" class="text-[11px] font-bold text-stone-500">1 sél.</span>
@@ -336,6 +338,7 @@
       const SCHEMA_VERSION = 2;
       const MAX_MEASURES = 128;
       const MAX_SEQUENCE_EVENTS = 4096;
+      const MAX_REPEAT_COUNT = 99;
 
       const CHROMATIC_SHARP = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
       const CHROMATIC_FLAT = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'];
@@ -353,6 +356,7 @@
       const CHORD_RE = /^([A-G][#b]?)((?:maj|min|dim|aug|sus|add|alt|m|M|Δ|ø|°|º|\+|\d{1,2}|[#b]\d{1,2}|\([^)]*\))*)(?:\/([A-G][#b]?))?$/;
       const pcOfRoot = (r) => { r = NOTE_ALIAS[r] || r; let i = CHROMATIC_SHARP.indexOf(r); if (i < 0) i = CHROMATIC_FLAT.indexOf(r); return i; };
       const keyLabel = (k) => { const m = /^([A-G][#b]?)(m?)$/.exec(k); if (!m) return k; const i = pcOfRoot(m[1]); return m[2] ? `${FR_MIN[i]} mineur (${k})` : `${FR_MAJ[i]} (${k})`; };
+      const clampRepeatCount = (v) => { const n = parseInt(v, 10); return Number.isFinite(n) ? Math.max(2, Math.min(MAX_REPEAT_COUNT, n)) : 2; };
 
       const SVG_REST_QUARTER = `<svg viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:middle;"><path d="M9.5 3.5l5 5-4.5 3.5 5 5c-2.2-.8-4.4-.2-5.4 1.6 1.2 1.2 2.9 1.6 4.4 1.1"/></svg>`;
       const SVG_REST_HALF = `<svg viewBox="0 0 24 24" width="1.25em" height="1.25em" aria-hidden="true" style="display:inline-block;vertical-align:middle;"><line x1="3" y1="15" x2="21" y2="15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><rect x="7" y="9" width="10" height="6" fill="currentColor" rx="0.5"/></svg>`;
@@ -459,7 +463,7 @@
             manualRepeat: barManualRepeat,
             repeatStart: Boolean(raw.repeatStart),
             repeatEnd: Boolean(raw.repeatEnd),
-            repeatCount: Math.max(2, Math.min(8, parseInt(raw.repeatCount, 10) || 2)),
+            repeatCount: clampRepeatCount(raw.repeatCount),
             section: barSection,
             keyChange: barKeyChange,
             displayMode: raw.displayMode ? String(raw.displayMode) : ''
@@ -508,6 +512,9 @@
             chords: barChords,
             durations: barDurations,
             manualRepeat: false,
+            repeatStart: false,
+            repeatEnd: false,
+            repeatCount: 2,
             section: carrySection,
             keyChange: carryKeyChange,
             displayMode: ''
@@ -525,6 +532,9 @@
           chords: [''],
           durations: [Math.max(2, Math.min(12, parseInt(beatsPerBar, 10) || 4))],
           manualRepeat: false,
+          repeatStart: false,
+          repeatEnd: false,
+          repeatCount: 2,
           section: '',
           keyChange: '',
           displayMode: ''
@@ -557,6 +567,7 @@
       };
 
       let measuresPerRow = 4;
+      let repeatCustomModeActive = false;
 
       const els = {
         measuresPerRowSelect: document.getElementById('measuresPerRowSelect'),
@@ -599,6 +610,8 @@
         divisionModeSelect: document.getElementById('divisionModeSelect'),
         chordInput: document.getElementById('chordInput'),
         toggleRepeatBtn: document.getElementById('toggleRepeatBtn'),
+        repeatCountSelect: document.getElementById('repeatCountSelect'),
+        repeatCountCustomInput: document.getElementById('repeatCountCustomInput'),
         sectionSelect: document.getElementById('sectionSelect'),
         measureKeySelect: document.getElementById('measureKeySelect'),
         addFreeTextBtn: document.getElementById('addFreeTextBtn'),
@@ -625,6 +638,38 @@
         showToast._t = setTimeout(() => {
           els.toast.classList.remove('show');
         }, durationMs || 2400);
+      }
+
+      function applyRepeatCountToMeasure(measure, rawCount, focusCustom) {
+        if (!measure) return;
+        const count = clampRepeatCount(rawCount);
+        measure.repeatCount = count;
+        measure.repeatEnd = true;
+        repeatCustomModeActive = Boolean(focusCustom) || count > 4;
+        updateSingleCellDOM(state.selectedIndex);
+        syncEditorInputs();
+        if (focusCustom && els.repeatCountCustomInput) {
+          els.repeatCountCustomInput.hidden = false;
+          els.repeatCountCustomInput.focus();
+          els.repeatCountCustomInput.select();
+        }
+        commitDiscreteAction();
+      }
+
+      function syncRepeatCountControls(measure) {
+        const repCountSel = els.repeatCountSelect;
+        const repCustomIn = els.repeatCountCustomInput;
+        if (!repCountSel || !measure) return;
+        const count = clampRepeatCount(measure.repeatCount);
+        const isPreset = count === 2 || count === 3 || count === 4;
+        const showCustom = repeatCustomModeActive || !isPreset;
+        repCountSel.value = showCustom ? 'custom' : String(count);
+        if (repCustomIn) {
+          repCustomIn.hidden = !showCustom;
+          if (document.activeElement !== repCustomIn) {
+            repCustomIn.value = String(count);
+          }
+        }
       }
 
       function buildPersistPayload() {
@@ -1125,7 +1170,7 @@
         if (bassPart) {
           const bassMatch = bassPart.match(/^([A-G][#b]?)(.*)$/);
           const bassHtml = bassMatch
-            ? `${escapeHTML(bassMatch[1])}${bassMatch[2] ? escapeHTML(bassMatch[2]) : ''}`
+            ? `${escapeHTML(bassMatch[1])}${bassMatch[2] ? `<span class="chord-quality-sup">${escapeHTML(bassMatch[2])}</span>` : ''}`
             : escapeHTML(bassPart);
           return `${mainHtml}<span class="chord-bass-part">/${bassHtml}</span>`;
         }
@@ -1613,6 +1658,130 @@
         });
         menuEl.appendChild(divRow);
 
+        // Options de reprise dans le menu contextuel
+        const repLabel = document.createElement('div');
+        repLabel.className = 'measure-pop-section-label';
+        repLabel.textContent = 'Reprises';
+        menuEl.appendChild(repLabel);
+
+        const repRow = document.createElement('div');
+        repRow.className = 'measure-pop-beats-row';
+
+        const repStartBtn = document.createElement('button');
+        repStartBtn.type = 'button';
+        repStartBtn.className = 'measure-pop-btn' + (m.repeatStart ? ' is-active' : '');
+        repStartBtn.textContent = '|: Ouverture';
+        repStartBtn.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          m.repeatStart = !m.repeatStart;
+          updateSingleCellDOM(measureIndex);
+          syncEditorInputs();
+          commitDiscreteAction();
+          populateMeasurePopMenu(menuEl, measureIndex);
+        });
+        repRow.appendChild(repStartBtn);
+
+        const repEndBtn = document.createElement('button');
+        repEndBtn.type = 'button';
+        repEndBtn.className = 'measure-pop-btn' + (m.repeatEnd ? ' is-active' : '');
+        repEndBtn.textContent = ':| Fermeture';
+        repEndBtn.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          m.repeatEnd = !m.repeatEnd;
+          if (m.repeatEnd) m.repeatCount = clampRepeatCount(m.repeatCount);
+          updateSingleCellDOM(measureIndex);
+          syncEditorInputs();
+          commitDiscreteAction();
+          populateMeasurePopMenu(menuEl, measureIndex);
+        });
+        repRow.appendChild(repEndBtn);
+
+        const repSymBtn = document.createElement('button');
+        repSymBtn.type = 'button';
+        repSymBtn.className = 'measure-pop-btn' + (m.manualRepeat ? ' is-active' : '');
+        repSymBtn.textContent = '% Répéter';
+        repSymBtn.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          m.manualRepeat = !m.manualRepeat;
+          updateSingleCellDOM(measureIndex);
+          syncEditorInputs();
+          commitDiscreteAction();
+          populateMeasurePopMenu(menuEl, measureIndex);
+        });
+        repRow.appendChild(repSymBtn);
+        menuEl.appendChild(repRow);
+
+        const repCountLabel = document.createElement('div');
+        repCountLabel.className = 'measure-pop-section-label';
+        repCountLabel.textContent = 'Nombre de passages (:|)';
+        menuEl.appendChild(repCountLabel);
+
+        const repCountRow = document.createElement('div');
+        repCountRow.className = 'measure-pop-beats-row';
+        const curRepCount = clampRepeatCount(m.repeatCount);
+        const popCustomInput = document.createElement('input');
+        popCustomInput.type = 'number';
+        popCustomInput.min = '2';
+        popCustomInput.max = String(MAX_REPEAT_COUNT);
+        popCustomInput.value = String(curRepCount);
+        popCustomInput.className = 'measure-pop-num-input';
+        popCustomInput.setAttribute('aria-label', 'Nombre de reprises personnalisé');
+        popCustomInput.hidden = !(repeatCustomModeActive || curRepCount > 4);
+
+        [2, 3, 4].forEach((cnt) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'measure-pop-btn' + (m.repeatEnd && !popCustomInput.hidden === false && curRepCount === cnt ? ' is-active' : '');
+          btn.textContent = `×${cnt}`;
+          btn.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            repeatCustomModeActive = false;
+            m.repeatCount = cnt;
+            m.repeatEnd = true;
+            updateSingleCellDOM(measureIndex);
+            syncEditorInputs();
+            commitDiscreteAction();
+            populateMeasurePopMenu(menuEl, measureIndex);
+          });
+          repCountRow.appendChild(btn);
+        });
+
+        const otherBtn = document.createElement('button');
+        otherBtn.type = 'button';
+        otherBtn.className = 'measure-pop-btn' + (!popCustomInput.hidden ? ' is-active' : '');
+        otherBtn.textContent = 'Autre…';
+        otherBtn.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          repeatCustomModeActive = true;
+          m.repeatEnd = true;
+          m.repeatCount = clampRepeatCount(m.repeatCount);
+          popCustomInput.hidden = false;
+          popCustomInput.value = String(m.repeatCount);
+          popCustomInput.focus();
+          popCustomInput.select();
+          updateSingleCellDOM(measureIndex);
+          syncEditorInputs();
+        });
+        repCountRow.appendChild(otherBtn);
+
+        const applyPopCustom = () => {
+          const val = clampRepeatCount(popCustomInput.value);
+          popCustomInput.value = String(val);
+          m.repeatCount = val;
+          m.repeatEnd = true;
+          repeatCustomModeActive = val > 4;
+          updateSingleCellDOM(measureIndex);
+          syncEditorInputs();
+          commitDiscreteAction();
+        };
+        popCustomInput.addEventListener('click', (ev) => ev.stopPropagation());
+        popCustomInput.addEventListener('change', applyPopCustom);
+        popCustomInput.addEventListener('keydown', (ev) => {
+          if (ev.key === 'Enter') { ev.preventDefault(); applyPopCustom(); }
+        });
+        repCountRow.appendChild(popCustomInput);
+        menuEl.appendChild(repCountRow);
+
         const activeMeasureKey = getEffectiveKeyAtMeasure(measureIndex);
         const keySugLabel = document.createElement('div');
         keySugLabel.className = 'measure-pop-section-label';
@@ -1647,7 +1816,8 @@
         const noteRow = document.createElement('div');
         noteRow.className = 'measure-pop-notes-grid';
         const currentChordVal = String(m.chords[activeSlot] || '').trim();
-        const { main: currentMainChord, bass: currentBassNote } = splitChordAndBass(currentChordVal);
+        const isRestOrNc = currentChordVal === '' || currentChordVal === '𝄾' || currentChordVal === 'N.C.';
+        const { main: currentMainChord, bass: currentBassNote } = isRestOrNc ? { main: '', bass: '' } : splitChordAndBass(currentChordVal);
         const rootMatch = currentMainChord.match(/^([A-G][#b]?)/);
         const activeRoot = rootMatch ? rootMatch[1] : '';
         const activeQual = rootMatch ? currentMainChord.slice(rootMatch[1].length) : '';
@@ -1682,7 +1852,7 @@
         QUALITIES.forEach((q) => {
           const btn = document.createElement('button');
           btn.type = 'button';
-          btn.className = 'measure-pop-btn' + (q === activeQual && activeRoot ? ' is-active' : '');
+          btn.className = 'measure-pop-btn' + (!isRestOrNc && q === activeQual && activeRoot ? ' is-active' : '');
           btn.textContent = q === '' ? 'Maj' : q;
           btn.addEventListener('click', (ev) => {
             ev.stopPropagation();
@@ -1698,12 +1868,21 @@
           });
           qualRow.appendChild(btn);
         });
+        menuEl.appendChild(qualRow);
 
-        // Bouton Silence (SVG inline soupir)
+        // Silences & absence d'accord séparés des qualités d'accord
+        const restLabel = document.createElement('div');
+        restLabel.className = 'measure-pop-section-label';
+        restLabel.textContent = "Silences & absence d'accord";
+        menuEl.appendChild(restLabel);
+
+        const restRow = document.createElement('div');
+        restRow.className = 'measure-pop-beats-row';
+
         const clearBtn = document.createElement('button');
         clearBtn.type = 'button';
         clearBtn.className = 'measure-pop-btn' + (currentChordVal === '' ? ' is-active' : '');
-        clearBtn.innerHTML = SVG_REST_QUARTER;
+        clearBtn.innerHTML = `${SVG_REST_QUARTER} <span>Silence</span>`;
         clearBtn.title = 'Silence (soupir / effacer)';
         clearBtn.setAttribute('aria-label', 'Silence');
         clearBtn.addEventListener('click', (ev) => {
@@ -1716,13 +1895,12 @@
           saveStateToLocal();
           populateMeasurePopMenu(menuEl, measureIndex);
         });
-        qualRow.appendChild(clearBtn);
+        restRow.appendChild(clearBtn);
 
-        // Bouton Demi-pause (SVG inline demi-pause)
         const halfRestBtn = document.createElement('button');
         halfRestBtn.type = 'button';
         halfRestBtn.className = 'measure-pop-btn' + (currentChordVal === '𝄾' ? ' is-active' : '');
-        halfRestBtn.innerHTML = SVG_REST_HALF;
+        halfRestBtn.innerHTML = `${SVG_REST_HALF} <span>Demi-pause</span>`;
         halfRestBtn.title = 'Demi-pause';
         halfRestBtn.setAttribute('aria-label', 'Demi-pause');
         halfRestBtn.addEventListener('click', (ev) => {
@@ -1735,9 +1913,8 @@
           saveStateToLocal();
           populateMeasurePopMenu(menuEl, measureIndex);
         });
-        qualRow.appendChild(halfRestBtn);
+        restRow.appendChild(halfRestBtn);
 
-        // Bouton N.C. (No Chord)
         const ncBtn = document.createElement('button');
         ncBtn.type = 'button';
         ncBtn.className = 'measure-pop-btn' + (currentChordVal === 'N.C.' ? ' is-active' : '');
@@ -1754,9 +1931,9 @@
           saveStateToLocal();
           populateMeasurePopMenu(menuEl, measureIndex);
         });
-        qualRow.appendChild(ncBtn);
+        restRow.appendChild(ncBtn);
 
-        menuEl.appendChild(qualRow);
+        menuEl.appendChild(restRow);
 
         const bassLabel = document.createElement('div');
         bassLabel.className = 'measure-pop-section-label';
@@ -1860,6 +2037,7 @@
             state.selectedIndices = Array.from({ length: hi - lo + 1 }, (_, k) => lo + k);
             state.selectedIndex = idx;
             state.selectedSlotIndex = 0;
+            repeatCustomModeActive = false;
             updateAllSelectionClasses();
             syncEditorInputs();
             return;
@@ -1873,12 +2051,14 @@
             state.selectedIndex = idx;
             state.selectionAnchor = idx;
             state.selectedSlotIndex = 0;
+            repeatCustomModeActive = false;
             updateAllSelectionClasses();
             syncEditorInputs();
             return;
           }
 
           setSingleSelection(idx);
+          repeatCustomModeActive = false;
 
           const slotEl = ev.target.closest ? ev.target.closest('.measure-slot') : null;
           if (slotEl && slotEl.dataset.slotIndex !== undefined) {
@@ -1908,7 +2088,7 @@
         cell.classList.toggle('has-repeat-end', Boolean(m.repeatEnd));
 
         const repBadge = cell.querySelector('.repeat-count-badge');
-        const repCount = Math.max(2, parseInt(m.repeatCount, 10) || 2);
+        const repCount = clampRepeatCount(m.repeatCount);
         if (m.repeatEnd && repCount > 1) {
           if (repBadge) repBadge.textContent = `×${repCount}`;
           else {
@@ -2174,11 +2354,10 @@
         if (els.measureKeySelect) els.measureKeySelect.value = m.keyChange || '';
         const repStartBtn = document.getElementById('toggleRepeatStartBtn');
         const repEndBtn = document.getElementById('toggleRepeatEndBtn');
-        const repCountSel = document.getElementById('repeatCountSelect');
         const multiBadge = document.getElementById('multiSelectBadge');
         if (repStartBtn) repStartBtn.classList.toggle('bg-amber-100', Boolean(m.repeatStart));
         if (repEndBtn) repEndBtn.classList.toggle('bg-amber-100', Boolean(m.repeatEnd));
-        if (repCountSel) repCountSel.value = String(Math.max(2, parseInt(m.repeatCount, 10) || 2));
+        syncRepeatCountControls(m);
         if (multiBadge) multiBadge.textContent = `${getSelectedIndices().length} sél.`;
         populateDivisionSelect(m);
       }
@@ -2381,7 +2560,7 @@
             ctx.arc(x + cellW - 12, y + cellH * 0.42, 2.5, 0, Math.PI * 2);
             ctx.arc(x + cellW - 12, y + cellH * 0.58, 2.5, 0, Math.PI * 2);
             ctx.fill();
-            const repCnt = Math.max(2, parseInt(m.repeatCount, 10) || 2);
+            const repCnt = clampRepeatCount(m.repeatCount);
             ctx.font = `bold 11px ${uiFont}`;
             ctx.textAlign = 'right';
             ctx.fillText(`×${repCnt}`, x + cellW - 18, y + cellH - 8);
@@ -2615,7 +2794,7 @@
               .join(' / ');
           }
           const repOpen = m.repeatStart ? '|:' : '|';
-          const repClose = m.repeatEnd ? `:|×${Math.max(2, parseInt(m.repeatCount, 10) || 2)}` : '';
+          const repClose = m.repeatEnd ? `:|×${clampRepeatCount(m.repeatCount)}` : '';
           return `${repOpen} ${prefix}${content}${mod} ${repClose}`;
         });
 
@@ -2812,22 +2991,44 @@
           const m = state.measures[state.selectedIndex];
           if (!m) return;
           m.repeatEnd = !m.repeatEnd;
-          if (m.repeatEnd && !m.repeatCount) m.repeatCount = 2;
+          if (m.repeatEnd) m.repeatCount = clampRepeatCount(m.repeatCount);
           updateSingleCellDOM(state.selectedIndex);
           syncEditorInputs();
           commitDiscreteAction();
         });
       }
 
-      const repCountSel = document.getElementById('repeatCountSelect');
-      if (repCountSel) {
-        repCountSel.addEventListener('change', (e) => {
+      if (els.repeatCountSelect) {
+        els.repeatCountSelect.addEventListener('change', (e) => {
           const m = state.measures[state.selectedIndex];
           if (!m) return;
-          m.repeatCount = Math.max(2, Math.min(8, parseInt(e.target.value, 10) || 2));
-          m.repeatEnd = true;
-          updateSingleCellDOM(state.selectedIndex);
-          commitDiscreteAction();
+          if (e.target.value === 'custom') {
+            applyRepeatCountToMeasure(m, m.repeatCount || 5, true);
+          } else {
+            repeatCustomModeActive = false;
+            applyRepeatCountToMeasure(m, e.target.value, false);
+          }
+          if (openMenuMeasureIndex === state.selectedIndex && floatingPopMenu) {
+            populateMeasurePopMenu(floatingPopMenu, state.selectedIndex);
+          }
+        });
+      }
+
+      if (els.repeatCountCustomInput) {
+        const commitCustomRepeat = () => {
+          const m = state.measures[state.selectedIndex];
+          if (!m) return;
+          const val = clampRepeatCount(els.repeatCountCustomInput.value);
+          els.repeatCountCustomInput.value = String(val);
+          repeatCustomModeActive = val > 4;
+          applyRepeatCountToMeasure(m, val, false);
+          if (openMenuMeasureIndex === state.selectedIndex && floatingPopMenu) {
+            populateMeasurePopMenu(floatingPopMenu, state.selectedIndex);
+          }
+        };
+        els.repeatCountCustomInput.addEventListener('change', commitCustomRepeat);
+        els.repeatCountCustomInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') { e.preventDefault(); commitCustomRepeat(); }
         });
       }
 
@@ -3040,7 +3241,7 @@
             if (PB.s >= durs.length) {
               PB.s = 0;
               if (m.repeatEnd) {
-                const needed = Math.max(2, parseInt(m.repeatCount, 10) || 2);
+                const needed = clampRepeatCount(m.repeatCount);
                 const used = PB.repLeft.get(PB.m) || 0;
                 if (used < needed - 1) {
                   PB.repLeft.set(PB.m, used + 1);
@@ -3144,7 +3345,7 @@
           m.section = SECTION_OK.includes(m.section) ? m.section : '';
           m.repeatStart = Boolean(m.repeatStart);
           m.repeatEnd = Boolean(m.repeatEnd);
-          m.repeatCount = Math.max(2, Math.min(8, parseInt(m.repeatCount, 10) || 2));
+          m.repeatCount = clampRepeatCount(m.repeatCount);
           m.keyChange = ALL_KEYS.includes(m.keyChange) ? m.keyChange : '';
         });
         return {
@@ -3161,6 +3362,7 @@
       }
       function applyPayload(p) {
         stopPlayback();
+        repeatCustomModeActive = false;
         Object.assign(state, { title: p.title, artist: p.artist, credit: p.credit, footerNote: p.footerNote, copyright: p.copyright, beatsPerBar: p.beatsPerBar, timeSignature: p.timeSignature,
           key: p.key, repeatMode: p.repeatMode, tempo: p.tempo, measures: p.measures, freeTexts: p.freeTexts, chordSequence: p.chordSequence, selectedIndex: 0, selectedSlotIndex: 0, selectedFreeTextId: null });
         rebuildGridDOM(); renderSequenceBuilder(); renderFreeTexts(); syncEditorInputs(); updateGridStats(); saveStateToLocal();
