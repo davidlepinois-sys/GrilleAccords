@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
-  <title>Générateur de Grille d'Accords v4 (Hors Ligne) — 2026 © David LEPINOIS</title>
-  <link rel="stylesheet" href="style.css">
+  <title>Générateur de Grille d'Accords v5 (Hors Ligne) — 2026 © David LEPINOIS</title>
+  <link rel="stylesheet" href="style-v5.css">
 
   <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -16,7 +16,7 @@
     <section class="no-print bg-white border border-stone-200 rounded-2xl shadow-sm p-4 sm:p-5 mb-6 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-3 border-b border-stone-100 pb-3">
         <div>
-          <h1 class="text-lg sm:text-xl font-extrabold text-stone-900 tracking-tight">Générateur de Grille d'Accords <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 align-middle">v4</span></h1>
+          <h1 class="text-lg sm:text-xl font-extrabold text-stone-900 tracking-tight">Générateur de Grille d'Accords <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 align-middle">v5</span></h1>
           <p class="text-xs text-stone-500">Moteur musical normalisé · Saisie séquentielle &amp; silences · Lecture audio (tempo précis + accords) · Exports PNG/PDF · Bibliothèque JSON</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
@@ -168,7 +168,7 @@
         <div id="sequenceTokensList" class="sequence-tokens-list"></div>
       </div>
 
-      <!-- Édition de la mesure sélectionnée, reprises, duplication, modulation et cadre texte -->
+      <!-- Édition de la mesure sélectionnée, modulation et ajout de cadre texte -->
       <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-stone-100">
         <span id="selectedMeasureBadge" class="px-2.5 py-1.5 rounded-lg bg-amber-100 text-amber-900 text-xs font-extrabold">Mesure 1 · T1</span>
 
@@ -186,7 +186,7 @@
         <button id="toggleRepeatEndBtn" type="button" class="touch-btn px-2.5 rounded-xl border border-stone-300 bg-stone-50 text-xs font-bold text-stone-700" title="Barre de reprise de fermeture :|">
           :| Reprise
         </button>
-        <select id="repeatCountSelect" title="Nombre de passages sur la reprise de fin" aria-label="Nombre de passages" class="touch-input rounded-xl border border-stone-300 bg-stone-50 px-2 text-xs font-bold text-stone-700">
+        <select id="repeatCountSelect" title="Nombre de passages sur la reprise de fin" class="touch-input rounded-xl border border-stone-300 bg-stone-50 px-2 text-xs font-bold text-stone-700">
           <option value="2" selected>×2</option>
           <option value="3">×3</option>
           <option value="4">×4</option>
@@ -194,8 +194,8 @@
 
         <div class="flex items-center gap-1.5 border-l border-stone-200 pl-2">
           <span id="multiSelectBadge" class="text-[11px] font-bold text-stone-500">1 sél.</span>
-          <input id="dupCountInput" type="number" min="1" max="32" value="2" aria-label="Nombre de duplications" title="Dupliquer la sélection x fois" class="touch-input w-16 rounded-xl border border-stone-300 bg-stone-50 px-2 text-xs font-bold text-stone-800" />
-          <button id="duplicateMeasuresBtn" type="button" title="Dupliquer la sélection (Ctrl+D)" class="touch-btn px-3 rounded-xl bg-stone-800 text-white text-xs font-bold transition">
+          <input id="dupCountInput" type="number" min="1" max="32" value="2" aria-label="Nombre de duplications" class="touch-input w-16 rounded-xl border border-stone-300 bg-stone-50 px-2 text-xs font-bold text-stone-800" />
+          <button id="duplicateMeasuresBtn" type="button" class="touch-btn px-3 rounded-xl bg-stone-800 text-white text-xs font-bold transition" title="Dupliquer la sélection (Ctrl+D)">
             Dupliquer
           </button>
         </div>
@@ -281,17 +281,14 @@
         </div>
       </header>
 
-      <div class="no-print flex items-center justify-between gap-2 mb-2 flex-wrap">
-        <span class="text-[11px] text-stone-500">Astuce : <code>Shift+Clic</code> plage · <code>Ctrl/Cmd+Clic</code> multi-sélection · <code>Ctrl/Cmd+D</code> dupliquer</span>
-        <div class="flex items-center gap-2">
-          <label for="measuresPerRowSelect" class="text-xs font-bold text-stone-500">Mesures par ligne</label>
-          <select id="measuresPerRowSelect" class="touch-input rounded-lg border border-stone-300 bg-stone-50 px-2.5 py-1.5 text-xs font-bold text-stone-800" aria-label="Nombre de mesures par ligne">
-            <option value="4">4</option>
-            <option value="6">6</option>
-            <option value="8">8</option>
-            <option value="10">10</option>
-          </select>
-        </div>
+      <div class="no-print flex items-center justify-end gap-2 mb-2">
+        <label for="measuresPerRowSelect" class="text-xs font-bold text-stone-500">Mesures par ligne</label>
+        <select id="measuresPerRowSelect" class="touch-input rounded-lg border border-stone-300 bg-stone-50 px-2.5 py-1.5 text-xs font-bold text-stone-800" aria-label="Nombre de mesures par ligne">
+          <option value="4">4</option>
+          <option value="6">6</option>
+          <option value="8">8</option>
+          <option value="10">10</option>
+        </select>
       </div>
       <div id="capoAdvice" class="no-print text-left text-xs font-bold text-stone-600 mb-2 px-1" aria-live="polite"></div>
       <div id="chordGrid" class="chord-grid" role="grid" aria-label="Grille d'accords"></div>
@@ -311,7 +308,7 @@
 
   <!-- Pied de page applicatif -->
   <footer class="no-print py-4 text-center text-xs font-semibold text-stone-500">
-    2026 © David LEPINOIS · Grille v4
+    2026 © David LEPINOIS · Grille v5
   </footer>
 
   <dialog id="libraryDialog" class="v3-dialog no-print" aria-labelledby="libTitle">
@@ -413,9 +410,6 @@
           const barSection = (raw.section ? String(raw.section) : '') || carrySection;
           const barKeyChange = (raw.keyChange ? String(raw.keyChange) : '') || carryKeyChange;
           const barManualRepeat = Boolean(raw.manualRepeat);
-          const barRepeatStart = Boolean(raw.repeatStart);
-          const barRepeatEnd = Boolean(raw.repeatEnd);
-          const barRepeatCount = Math.max(2, Math.min(8, parseInt(raw.repeatCount, 10) || 2));
 
           carryEvents = [];
           carrySection = '';
@@ -463,9 +457,9 @@
             chords: barChords,
             durations: barDurations,
             manualRepeat: barManualRepeat,
-            repeatStart: barRepeatStart,
-            repeatEnd: barRepeatEnd,
-            repeatCount: barRepeatCount,
+            repeatStart: Boolean(raw.repeatStart),
+            repeatEnd: Boolean(raw.repeatEnd),
+            repeatCount: Math.max(2, Math.min(8, parseInt(raw.repeatCount, 10) || 2)),
             section: barSection,
             keyChange: barKeyChange,
             displayMode: raw.displayMode ? String(raw.displayMode) : ''
@@ -514,9 +508,6 @@
             chords: barChords,
             durations: barDurations,
             manualRepeat: false,
-            repeatStart: false,
-            repeatEnd: false,
-            repeatCount: 2,
             section: carrySection,
             keyChange: carryKeyChange,
             displayMode: ''
@@ -534,9 +525,6 @@
           chords: [''],
           durations: [Math.max(2, Math.min(12, parseInt(beatsPerBar, 10) || 4))],
           manualRepeat: false,
-          repeatStart: false,
-          repeatEnd: false,
-          repeatCount: 2,
           section: '',
           keyChange: '',
           displayMode: ''
@@ -608,15 +596,9 @@
         sequenceTokensList: document.getElementById('sequenceTokensList'),
         sequenceSummaryBadge: document.getElementById('sequenceSummaryBadge'),
         selectedMeasureBadge: document.getElementById('selectedMeasureBadge'),
-        multiSelectBadge: document.getElementById('multiSelectBadge'),
-        dupCountInput: document.getElementById('dupCountInput'),
-        duplicateMeasuresBtn: document.getElementById('duplicateMeasuresBtn'),
         divisionModeSelect: document.getElementById('divisionModeSelect'),
         chordInput: document.getElementById('chordInput'),
         toggleRepeatBtn: document.getElementById('toggleRepeatBtn'),
-        toggleRepeatStartBtn: document.getElementById('toggleRepeatStartBtn'),
-        toggleRepeatEndBtn: document.getElementById('toggleRepeatEndBtn'),
-        repeatCountSelect: document.getElementById('repeatCountSelect'),
         sectionSelect: document.getElementById('sectionSelect'),
         measureKeySelect: document.getElementById('measureKeySelect'),
         addFreeTextBtn: document.getElementById('addFreeTextBtn'),
@@ -634,61 +616,6 @@
       let floatingPopMenu = null;
       let audioCtx = null;
       let saveDebounceTimer = null;
-
-      function getSelectedIndices() {
-        const max = state.measures.length - 1;
-        if (max < 0) return [];
-        const raw = Array.isArray(state.selectedIndices) && state.selectedIndices.length ? state.selectedIndices : [state.selectedIndex];
-        const clean = [...new Set(raw.map((i) => parseInt(i, 10)).filter((i) => Number.isInteger(i) && i >= 0 && i <= max))].sort((a, b) => a - b);
-        return clean.length ? clean : [Math.max(0, Math.min(max, state.selectedIndex || 0))];
-      }
-
-      function setSingleSelection(idx) {
-        const bounded = Math.max(0, Math.min(state.measures.length - 1, idx));
-        state.selectedIndex = bounded;
-        state.selectedIndices = [bounded];
-        state.selectionAnchor = bounded;
-      }
-
-      function duplicateSelectedMeasures() {
-        const times = Math.max(1, Math.min(32, parseInt(els.dupCountInput && els.dupCountInput.value, 10) || 1));
-        const selected = getSelectedIndices();
-        if (!selected.length) return;
-
-        const block = selected.map((idx) => {
-          const copy = JSON.parse(JSON.stringify(state.measures[idx]));
-          delete copy._divisionSource;
-          return copy;
-        });
-
-        const room = Math.max(0, MAX_MEASURES - state.measures.length);
-        const maxCopies = Math.floor(room / Math.max(1, block.length));
-        const actualTimes = Math.min(times, maxCopies);
-        if (actualTimes <= 0) {
-          showToast(`Limite de ${MAX_MEASURES} mesures atteinte`, 3000);
-          return;
-        }
-
-        const clones = [];
-        for (let t = 0; t < actualTimes; t++) {
-          for (const m of block) clones.push(JSON.parse(JSON.stringify(m)));
-        }
-
-        const insertAt = selected[selected.length - 1] + 1;
-        state.measures.splice(insertAt, 0, ...clones);
-
-        const newIndices = [];
-        for (let i = 0; i < clones.length; i++) newIndices.push(insertAt + i);
-        state.selectedIndices = newIndices;
-        state.selectedIndex = newIndices[0];
-        state.selectionAnchor = newIndices[0];
-        state.selectedSlotIndex = 0;
-
-        rebuildGridDOM();
-        syncEditorInputs();
-        commitDiscreteAction();
-        showToast(`${block.length} mesure(s) dupliquée(s) ×${actualTimes}`);
-      }
 
       function showToast(message, durationMs) {
         if (!els.toast) return;
@@ -795,7 +722,6 @@
                 manualRepeat: Boolean(item.manualRepeat)
               }));
           }
-          setSingleSelection(0);
           state.schemaVersion = SCHEMA_VERSION;
         } catch (_err) {
           showToast('Erreur lors de la récupération de la sauvegarde locale', 3000);
@@ -1045,9 +971,6 @@
             section: curSection,
             keyChange: curKeyChange,
             manualRepeat: curManualRepeat,
-            repeatStart: false,
-            repeatEnd: false,
-            repeatCount: 2,
             displayMode: ''
           });
           curChords = [];
@@ -1104,7 +1027,7 @@
           return;
         }
         state.measures = generated;
-        setSingleSelection(0);
+        state.selectedIndex = 0;
         state.selectedSlotIndex = 0;
         rebuildGridDOM();
         syncEditorInputs();
@@ -1654,9 +1577,9 @@
           btn.textContent = `T${s + 1} (${durations[s]}t)`;
           btn.addEventListener('click', (ev) => {
             ev.stopPropagation();
-            setSingleSelection(measureIndex);
+            state.selectedIndex = measureIndex;
             state.selectedSlotIndex = s;
-            updateAllSelectionClasses();
+            updateSingleCellDOM(measureIndex);
             syncEditorInputs();
             populateMeasurePopMenu(menuEl, measureIndex);
           });
@@ -1740,3 +1663,1668 @@
             m.chords[activeSlot] = buildChordWithBass(nextMain, currentBassNote);
             m.manualRepeat = false;
             delete m._divisionSource;
+            updateSingleCellDOM(measureIndex);
+            syncEditorInputs();
+            saveStateToLocal();
+            populateMeasurePopMenu(menuEl, measureIndex);
+          });
+          noteRow.appendChild(btn);
+        });
+        menuEl.appendChild(noteRow);
+
+        const qualLabel = document.createElement('div');
+        qualLabel.className = 'measure-pop-section-label';
+        qualLabel.textContent = "Qualité d'accord";
+        menuEl.appendChild(qualLabel);
+
+        const qualRow = document.createElement('div');
+        qualRow.className = 'measure-pop-qual-grid';
+        QUALITIES.forEach((q) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'measure-pop-btn' + (q === activeQual && activeRoot ? ' is-active' : '');
+          btn.textContent = q === '' ? 'Maj' : q;
+          btn.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            const baseRoot = activeRoot || activeMeasureKey;
+            const nextMain = baseRoot + q;
+            m.chords[activeSlot] = buildChordWithBass(nextMain, currentBassNote);
+            m.manualRepeat = false;
+            delete m._divisionSource;
+            updateSingleCellDOM(measureIndex);
+            syncEditorInputs();
+            saveStateToLocal();
+            populateMeasurePopMenu(menuEl, measureIndex);
+          });
+          qualRow.appendChild(btn);
+        });
+
+        // Bouton Silence (SVG inline soupir)
+        const clearBtn = document.createElement('button');
+        clearBtn.type = 'button';
+        clearBtn.className = 'measure-pop-btn' + (currentChordVal === '' ? ' is-active' : '');
+        clearBtn.innerHTML = SVG_REST_QUARTER;
+        clearBtn.title = 'Silence (soupir / effacer)';
+        clearBtn.setAttribute('aria-label', 'Silence');
+        clearBtn.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          m.chords[activeSlot] = '';
+          m.manualRepeat = false;
+          delete m._divisionSource;
+          updateSingleCellDOM(measureIndex);
+          syncEditorInputs();
+          saveStateToLocal();
+          populateMeasurePopMenu(menuEl, measureIndex);
+        });
+        qualRow.appendChild(clearBtn);
+
+        // Bouton Demi-pause (SVG inline demi-pause)
+        const halfRestBtn = document.createElement('button');
+        halfRestBtn.type = 'button';
+        halfRestBtn.className = 'measure-pop-btn' + (currentChordVal === '𝄾' ? ' is-active' : '');
+        halfRestBtn.innerHTML = SVG_REST_HALF;
+        halfRestBtn.title = 'Demi-pause';
+        halfRestBtn.setAttribute('aria-label', 'Demi-pause');
+        halfRestBtn.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          m.chords[activeSlot] = '𝄾';
+          m.manualRepeat = false;
+          delete m._divisionSource;
+          updateSingleCellDOM(measureIndex);
+          syncEditorInputs();
+          saveStateToLocal();
+          populateMeasurePopMenu(menuEl, measureIndex);
+        });
+        qualRow.appendChild(halfRestBtn);
+
+        // Bouton N.C. (No Chord)
+        const ncBtn = document.createElement('button');
+        ncBtn.type = 'button';
+        ncBtn.className = 'measure-pop-btn' + (currentChordVal === 'N.C.' ? ' is-active' : '');
+        ncBtn.textContent = 'N.C.';
+        ncBtn.title = 'No Chord';
+        ncBtn.setAttribute('aria-label', 'N.C. (No Chord)');
+        ncBtn.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          m.chords[activeSlot] = 'N.C.';
+          m.manualRepeat = false;
+          delete m._divisionSource;
+          updateSingleCellDOM(measureIndex);
+          syncEditorInputs();
+          saveStateToLocal();
+          populateMeasurePopMenu(menuEl, measureIndex);
+        });
+        qualRow.appendChild(ncBtn);
+
+        menuEl.appendChild(qualRow);
+
+        const bassLabel = document.createElement('div');
+        bassLabel.className = 'measure-pop-section-label';
+        bassLabel.textContent = 'Basse (/Note — ex: C/F)';
+        menuEl.appendChild(bassLabel);
+
+        const bassRow = document.createElement('div');
+        bassRow.className = 'measure-pop-notes-grid';
+
+        const noBassBtn = document.createElement('button');
+        noBassBtn.type = 'button';
+        noBassBtn.className = 'measure-pop-btn' + (!currentBassNote ? ' is-active' : '');
+        noBassBtn.textContent = 'Sans basse';
+        noBassBtn.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          const fallbackMain = currentMainChord || activeMeasureKey;
+          m.chords[activeSlot] = buildChordWithBass(fallbackMain, '');
+          m.manualRepeat = false;
+          updateSingleCellDOM(measureIndex);
+          syncEditorInputs();
+          saveStateToLocal();
+          populateMeasurePopMenu(menuEl, measureIndex);
+        });
+        bassRow.appendChild(noBassBtn);
+
+        ROOT_NOTES.forEach((bassNote) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'measure-pop-btn' + (currentBassNote === bassNote ? ' is-active' : '');
+          btn.textContent = `/${bassNote}`;
+          btn.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            const fallbackMain = currentMainChord || activeMeasureKey;
+            m.chords[activeSlot] = buildChordWithBass(fallbackMain, bassNote);
+            m.manualRepeat = false;
+            delete m._divisionSource;
+            updateSingleCellDOM(measureIndex);
+            syncEditorInputs();
+            saveStateToLocal();
+            populateMeasurePopMenu(menuEl, measureIndex);
+          });
+          bassRow.appendChild(btn);
+        });
+        menuEl.appendChild(bassRow);
+      }
+
+      function openMeasurePopMenu(measureIndex, anchorRect) {
+        closeMeasurePopMenu();
+        openMenuMeasureIndex = measureIndex;
+        const menuEl = document.createElement('div');
+        menuEl.className = 'measure-pop-menu';
+        menuEl.addEventListener('click', (ev) => ev.stopPropagation());
+        populateMeasurePopMenu(menuEl, measureIndex);
+        document.body.appendChild(menuEl);
+        floatingPopMenu = menuEl;
+
+        requestAnimationFrame(() => {
+          positionMeasurePopMenu(menuEl, anchorRect);
+        });
+      }
+
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', () => {
+          if (floatingPopMenu && openMenuMeasureIndex >= 0 && cellPool[openMenuMeasureIndex]) {
+            positionMeasurePopMenu(floatingPopMenu, cellPool[openMenuMeasureIndex].getBoundingClientRect());
+          }
+        });
+      }
+      window.addEventListener('orientationchange', () => {
+        if (floatingPopMenu && openMenuMeasureIndex >= 0 && cellPool[openMenuMeasureIndex]) {
+          setTimeout(() => {
+            if (floatingPopMenu && cellPool[openMenuMeasureIndex]) {
+              positionMeasurePopMenu(floatingPopMenu, cellPool[openMenuMeasureIndex].getBoundingClientRect());
+            }
+          }, 150);
+        }
+      });
+
+      function buildMeasureCellDOM(index) {
+        const cell = document.createElement('div');
+        cell.className = 'measure-cell';
+        cell.dataset.index = String(index);
+
+        const numSpan = document.createElement('span');
+        numSpan.className = 'measure-number';
+        numSpan.textContent = String(index + 1);
+        cell.appendChild(numSpan);
+
+        const wrap = document.createElement('div');
+        wrap.className = 'measure-slots-wrap';
+        cell.appendChild(wrap);
+
+        cell.addEventListener('click', (ev) => {
+          const idx = parseInt(cell.dataset.index, 10);
+          if (Number.isNaN(idx)) return;
+
+          if (ev.shiftKey) {
+            const anchor = Number.isInteger(state.selectionAnchor) ? state.selectionAnchor : state.selectedIndex;
+            const lo = Math.min(anchor, idx);
+            const hi = Math.max(anchor, idx);
+            state.selectedIndices = Array.from({ length: hi - lo + 1 }, (_, k) => lo + k);
+            state.selectedIndex = idx;
+            state.selectedSlotIndex = 0;
+            updateAllSelectionClasses();
+            syncEditorInputs();
+            return;
+          }
+
+          if (ev.ctrlKey || ev.metaKey) {
+            const set = new Set(getSelectedIndices());
+            if (set.has(idx) && set.size > 1) set.delete(idx);
+            else set.add(idx);
+            state.selectedIndices = [...set].sort((a, b) => a - b);
+            state.selectedIndex = idx;
+            state.selectionAnchor = idx;
+            state.selectedSlotIndex = 0;
+            updateAllSelectionClasses();
+            syncEditorInputs();
+            return;
+          }
+
+          setSingleSelection(idx);
+
+          const slotEl = ev.target.closest ? ev.target.closest('.measure-slot') : null;
+          if (slotEl && slotEl.dataset.slotIndex !== undefined) {
+            state.selectedSlotIndex = parseInt(slotEl.dataset.slotIndex, 10) || 0;
+          } else {
+            state.selectedSlotIndex = 0;
+          }
+
+          updateAllSelectionClasses();
+          syncEditorInputs();
+          openMeasurePopMenu(idx, cell.getBoundingClientRect());
+        });
+
+        return cell;
+      }
+
+      function updateSingleCellDOM(index) {
+        const cell = cellPool[index];
+        const m = state.measures[index];
+        if (!cell || !m) return;
+
+        const selSet = new Set(getSelectedIndices());
+        cell.classList.toggle('is-selected', state.selectedIndex === index);
+        cell.classList.toggle('is-in-selection', selSet.has(index));
+        cell.classList.toggle('is-playing', state.isPlaying && state.playMeasureIndex === index);
+        cell.classList.toggle('has-repeat-start', Boolean(m.repeatStart));
+        cell.classList.toggle('has-repeat-end', Boolean(m.repeatEnd));
+
+        const repBadge = cell.querySelector('.repeat-count-badge');
+        const repCount = Math.max(2, parseInt(m.repeatCount, 10) || 2);
+        if (m.repeatEnd && repCount > 1) {
+          if (repBadge) repBadge.textContent = `×${repCount}`;
+          else {
+            const b = document.createElement('span');
+            b.className = 'repeat-count-badge';
+            b.textContent = `×${repCount}`;
+            cell.appendChild(b);
+          }
+        } else if (repBadge) {
+          repBadge.remove();
+        }
+
+        const secBadge = cell.querySelector('.section-badge');
+        if (m.section) {
+          if (secBadge) secBadge.textContent = m.section;
+          else {
+            const newBadge = document.createElement('span');
+            newBadge.className = 'section-badge';
+            newBadge.textContent = m.section;
+            cell.appendChild(newBadge);
+          }
+        } else if (secBadge) secBadge.remove();
+
+        const keyBadge = cell.querySelector('.key-change-badge');
+        if (m.keyChange) {
+          if (keyBadge) keyBadge.textContent = `Ton: ${m.keyChange}`;
+          else {
+            const newKeyBadge = document.createElement('span');
+            newKeyBadge.className = 'key-change-badge';
+            newKeyBadge.textContent = `Ton: ${m.keyChange}`;
+            cell.appendChild(newKeyBadge);
+          }
+        } else if (keyBadge) keyBadge.remove();
+
+        const wrap = cell.querySelector('.measure-slots-wrap');
+        if (!wrap) return;
+
+        const n = state.beatsPerBar;
+        const durations = Array.isArray(m.durations) && m.durations.length > 0 ? m.durations : [n];
+        const chords = Array.isArray(m.chords) && m.chords.length > 0 ? m.chords : [''];
+        const mode = detectCurrentDivisionMode(m, n);
+        const isSplit = durations.length > 1;
+        const showRepeat = shouldShowRepeatSymbol(index);
+
+        wrap.className = 'measure-slots-wrap';
+        if (isSplit) wrap.classList.add('is-split');
+        if (mode === 'equal:2') wrap.classList.add('split-diagonal-2');
+        else if (mode === 'equal:4' && n === 4) wrap.classList.add('split-cross-4');
+
+        wrap.innerHTML = '';
+
+        if (mode === 'equal:4' && n === 4) {
+          const svgNS = 'http://www.w3.org/2000/svg';
+          const svg = document.createElementNS(svgNS, 'svg');
+          svg.setAttribute('viewBox', '0 0 100 100');
+          svg.setAttribute('preserveAspectRatio', 'none');
+          svg.setAttribute('class', 'x-cross-svg');
+
+          const l1 = document.createElementNS(svgNS, 'line');
+          l1.setAttribute('x1', '0'); l1.setAttribute('y1', '0'); l1.setAttribute('x2', '100'); l1.setAttribute('y2', '100');
+          l1.setAttribute('stroke', '#18181b'); l1.setAttribute('stroke-width', '1.8');
+
+          const l2 = document.createElementNS(svgNS, 'line');
+          l2.setAttribute('x1', '100'); l2.setAttribute('y1', '0'); l2.setAttribute('x2', '0'); l2.setAttribute('y2', '100');
+          l2.setAttribute('stroke', '#18181b'); l2.setAttribute('stroke-width', '1.8');
+
+          svg.appendChild(l1);
+          svg.appendChild(l2);
+          wrap.appendChild(svg);
+        }
+
+        const hasAnyChord = chords.some((c) => String(c || '').trim() !== '');
+
+        durations.forEach((dur, sIdx) => {
+          const slot = document.createElement('div');
+          slot.className = 'measure-slot';
+          slot.dataset.slotIndex = String(sIdx);
+
+          if (!wrap.classList.contains('split-diagonal-2') && !wrap.classList.contains('split-cross-4')) {
+            slot.style.flexGrow = String(Math.max(1, dur));
+          }
+
+          if (state.selectedIndex === index && state.selectedSlotIndex === sIdx) slot.classList.add('is-slot-selected');
+          if (state.isPlaying && state.playMeasureIndex === index && state.playSlotIndex === sIdx) slot.classList.add('is-slot-playing');
+
+          if (showRepeat && sIdx === 0 && durations.length === 1) {
+            const rep = document.createElement('span');
+            rep.className = 'repeat-symbol';
+            rep.textContent = '%';
+            slot.appendChild(rep);
+          } else {
+            const cText = chords[sIdx] || '';
+            if (cText === '𝄾') {
+              const restSpan = document.createElement('span');
+              restSpan.className = 'rest-symbol';
+              restSpan.innerHTML = SVG_REST_HALF;
+              restSpan.title = `Demi-pause (${dur} temps)`;
+              slot.appendChild(restSpan);
+            } else if (cText) {
+              const span = document.createElement('span');
+              span.className = 'chord-text';
+              span.innerHTML = formatChordHTML(cText);
+              slot.appendChild(span);
+            } else if (hasAnyChord && durations.length > 1) {
+              const restSpan = document.createElement('span');
+              restSpan.className = 'rest-symbol';
+              restSpan.innerHTML = SVG_REST_QUARTER;
+              restSpan.title = `Silence (${dur} temps)`;
+              slot.appendChild(restSpan);
+            }
+          }
+
+          if (durations.length > 1) {
+            const durTag = document.createElement('span');
+            durTag.className = 'slot-dur-tag';
+            durTag.textContent = `${dur}t`;
+            slot.appendChild(durTag);
+          }
+
+          wrap.appendChild(slot);
+        });
+      }
+
+      function updateAllSelectionClasses() {
+        for (let i = 0; i < cellPool.length; i++) {
+          const cell = cellPool[i];
+          if (!cell) continue;
+          const selSetAll = new Set(getSelectedIndices());
+          cell.classList.toggle('is-selected', state.selectedIndex === i);
+          cell.classList.toggle('is-in-selection', selSetAll.has(i));
+          cell.classList.toggle('is-playing', state.isPlaying && state.playMeasureIndex === i);
+          const slots = cell.querySelectorAll('.measure-slot');
+          slots.forEach((slot, sIdx) => {
+            slot.classList.toggle('is-slot-selected', state.selectedIndex === i && state.selectedSlotIndex === sIdx);
+            slot.classList.toggle('is-slot-playing', state.isPlaying && state.playMeasureIndex === i && state.playSlotIndex === sIdx);
+          });
+        }
+      }
+
+      function getSelectedIndices() {
+        const max = state.measures.length - 1;
+        if (max < 0) return [];
+        const rawList = Array.isArray(state.selectedIndices) && state.selectedIndices.length
+          ? state.selectedIndices
+          : [state.selectedIndex];
+        const clean = [...new Set(rawList
+          .map((i) => parseInt(i, 10))
+          .filter((i) => Number.isInteger(i) && i >= 0 && i <= max))]
+          .sort((a, b) => a - b);
+        return clean.length ? clean : [Math.max(0, Math.min(max, state.selectedIndex || 0))];
+      }
+
+      function setSingleSelection(idx) {
+        const max = Math.max(0, state.measures.length - 1);
+        const bounded = Math.max(0, Math.min(max, parseInt(idx, 10) || 0));
+        state.selectedIndex = bounded;
+        state.selectedIndices = [bounded];
+        state.selectionAnchor = bounded;
+      }
+
+      function duplicateSelectedMeasures() {
+        const input = document.getElementById('dupCountInput');
+        const times = Math.max(1, Math.min(32, parseInt(input && input.value, 10) || 1));
+        const selected = getSelectedIndices();
+        if (!selected.length) return;
+
+        const block = selected.map((idx) => {
+          const copy = JSON.parse(JSON.stringify(state.measures[idx]));
+          delete copy._divisionSource;
+          return copy;
+        });
+
+        const room = Math.max(0, MAX_MEASURES - state.measures.length);
+        const maxCopies = Math.floor(room / Math.max(1, block.length));
+        const actualTimes = Math.min(times, maxCopies);
+        if (actualTimes <= 0) {
+          showToast(`Limite de ${MAX_MEASURES} mesures atteinte`, 3000);
+          return;
+        }
+
+        const clones = [];
+        for (let t = 0; t < actualTimes; t++) {
+          for (const m of block) {
+            clones.push(JSON.parse(JSON.stringify(m)));
+          }
+        }
+
+        const insertAt = selected[selected.length - 1] + 1;
+        state.measures.splice(insertAt, 0, ...clones);
+
+        const newIndices = [];
+        for (let i = 0; i < clones.length; i++) newIndices.push(insertAt + i);
+        state.selectedIndices = newIndices;
+        state.selectedIndex = newIndices[0];
+        state.selectionAnchor = newIndices[0];
+        state.selectedSlotIndex = 0;
+
+        rebuildGridDOM();
+        syncEditorInputs();
+        commitDiscreteAction();
+        showToast(`${block.length} mesure(s) dupliquée(s) ×${actualTimes}`);
+      }
+
+      function rebuildGridDOM() {
+        if (!els.chordGrid) return;
+        els.chordGrid.style.gridTemplateColumns = `repeat(${measuresPerRow}, minmax(0, 1fr))`;
+        els.chordGrid.innerHTML = '';
+        cellPool = [];
+        for (let i = 0; i < state.measures.length; i++) {
+          const cell = buildMeasureCellDOM(i);
+          els.chordGrid.appendChild(cell);
+          cellPool.push(cell);
+          updateSingleCellDOM(i);
+        }
+        updateGridStats();
+      }
+
+      function updateGridStats() {
+        if (els.gridStats) {
+          els.gridStats.textContent = `${state.measures.length} mesure${state.measures.length > 1 ? 's' : ''}`;
+        }
+        if (els.tempoLabel) {
+          els.tempoLabel.textContent = state.timeSignature === '6/8' ? 'Tempo (croches/m)' : 'Tempo (BPM)';
+        }
+        if (els.meterSummaryBadge) {
+          const unitInfo = state.timeSignature === '6/8' ? '6 croches · ' : '';
+          els.meterSummaryBadge.textContent = `${state.timeSignature} · ${unitInfo}Ton : ${state.key} · ${state.tempo} BPM`;
+        }
+      }
+
+      function syncEditorInputs() {
+        if (els.panelTitleInput) els.panelTitleInput.value = state.title;
+        if (els.songTitleInput) els.songTitleInput.value = state.title;
+        if (els.panelArtistInput) els.panelArtistInput.value = state.artist;
+        if (els.artistInput) els.artistInput.value = state.artist;
+        if (els.panelCopyrightInput) els.panelCopyrightInput.value = state.copyright;
+        if (els.copyrightInput) els.copyrightInput.value = state.copyright;
+        if (els.creditInput) els.creditInput.value = state.credit;
+        if (els.footerNoteInput) els.footerNoteInput.value = state.footerNote;
+        if (els.measuresCountInput) els.measuresCountInput.value = String(state.measures.length);
+        if (els.timeSignatureSelect) {
+          const known = ['4/4', '3/4', '2/4', '6/8'];
+          els.timeSignatureSelect.value = known.includes(state.timeSignature) ? state.timeSignature : 'custom';
+        }
+        if (els.beatsPerBarInput) els.beatsPerBarInput.value = String(state.beatsPerBar);
+        if (els.keySelect) els.keySelect.value = state.key;
+        refreshTargetKeySelect();
+        if (els.tempoInput) els.tempoInput.value = String(state.tempo);
+        if (els.repeatModeSelect) els.repeatModeSelect.value = state.repeatMode;
+
+        const m = state.measures[state.selectedIndex];
+        if (!m) return;
+        const maxSlot = Math.max(0, (m.durations ? m.durations.length : 1) - 1);
+        if (state.selectedSlotIndex > maxSlot) state.selectedSlotIndex = 0;
+
+        if (els.selectedMeasureBadge) {
+          els.selectedMeasureBadge.textContent = `Mesure ${state.selectedIndex + 1} · T${state.selectedSlotIndex + 1}`;
+        }
+        if (els.chordInput) {
+          els.chordInput.value = m.chords[state.selectedSlotIndex] || '';
+        }
+        if (els.sectionSelect) els.sectionSelect.value = m.section || '';
+        if (els.measureKeySelect) els.measureKeySelect.value = m.keyChange || '';
+        const repStartBtn = document.getElementById('toggleRepeatStartBtn');
+        const repEndBtn = document.getElementById('toggleRepeatEndBtn');
+        const repCountSel = document.getElementById('repeatCountSelect');
+        const multiBadge = document.getElementById('multiSelectBadge');
+        if (repStartBtn) repStartBtn.classList.toggle('bg-amber-100', Boolean(m.repeatStart));
+        if (repEndBtn) repEndBtn.classList.toggle('bg-amber-100', Boolean(m.repeatEnd));
+        if (repCountSel) repCountSel.value = String(Math.max(2, parseInt(m.repeatCount, 10) || 2));
+        if (multiBadge) multiBadge.textContent = `${getSelectedIndices().length} sél.`;
+        populateDivisionSelect(m);
+      }
+
+      function updateMeter(beats, signature) {
+        const cleanBeats = Math.max(2, Math.min(12, parseInt(beats, 10) || 4));
+        let cleanSig = signature;
+        if (!cleanSig || cleanSig === 'custom') {
+          if (cleanBeats === 4) cleanSig = '4/4';
+          else if (cleanBeats === 3) cleanSig = '3/4';
+          else if (cleanBeats === 2) cleanSig = '2/4';
+          else if (cleanBeats === 6) cleanSig = '6/8';
+          else cleanSig = `${cleanBeats}/4`;
+        }
+
+        state.beatsPerBar = cleanBeats;
+        state.timeSignature = cleanSig;
+        state.measures = normalizeMeasureList(state.measures, cleanBeats);
+
+        if (state.selectedIndex >= state.measures.length) {
+          state.selectedIndex = Math.max(0, state.measures.length - 1);
+          state.selectedSlotIndex = 0;
+        }
+
+        rebuildGridDOM();
+        renderSequenceBuilder();
+        syncEditorInputs();
+        updateGridStats();
+        commitDiscreteAction();
+      }
+
+      function setMeasuresCount(newCount) {
+        const bounded = Math.max(1, Math.min(MAX_MEASURES, parseInt(newCount, 10) || 16));
+        const curLen = state.measures.length;
+        if (bounded > curLen) {
+          for (let i = curLen; i < bounded; i++) {
+            state.measures.push(normalizeMeasureObj({ chords: [''], durations: [state.beatsPerBar] }, state.beatsPerBar));
+          }
+        } else if (bounded < curLen) {
+          state.measures = state.measures.slice(0, bounded);
+        }
+        if (state.selectedIndex >= state.measures.length) {
+          state.selectedIndex = Math.max(0, state.measures.length - 1);
+          state.selectedSlotIndex = 0;
+        }
+        rebuildGridDOM();
+        syncEditorInputs();
+        saveStateToLocal();
+      }
+
+      function applyPreset(presetKey) {
+        const n = state.beatsPerBar;
+        if (presetKey === 'empty') {
+          state.measures = Array.from({ length: 16 }, () => normalizeMeasureObj({ chords: [''], durations: [n] }, n));
+        } else if (presetKey === 'blues12') {
+          const rawBlues = ['C7', 'F7', 'C7', 'C7', 'F7', 'F7', 'C7', 'C7', 'G7', 'F7', 'C7', 'G7'];
+          state.measures = rawBlues.map((c) => normalizeMeasureObj({ chords: [c], durations: [n] }, n));
+        } else if (presetKey === 'aaba32') {
+          state.measures = Array.from({ length: 32 }, (_, idx) => {
+            const sec = idx === 0 ? 'A' : (idx === 8 ? 'A' : (idx === 16 ? 'B' : (idx === 24 ? 'A' : '')));
+            return normalizeMeasureObj({ chords: [''], durations: [n], section: sec }, n);
+          });
+        }
+        state.selectedIndex = 0;
+        state.selectedSlotIndex = 0;
+        rebuildGridDOM();
+        syncEditorInputs();
+        saveStateToLocal();
+      }
+
+      function wrapCanvasText(ctx, text, maxWidth) {
+        const clean = String(text || '').trim();
+        if (!clean) return [];
+        const words = clean.split(/\s+/);
+        const lines = [];
+        let current = '';
+
+        words.forEach((word) => {
+          const candidate = current ? `${current} ${word}` : word;
+          if (ctx.measureText(candidate).width <= maxWidth) current = candidate;
+          else {
+            if (current) lines.push(current);
+            current = word;
+          }
+        });
+        if (current) lines.push(current);
+        return lines;
+      }
+
+      function drawCanvasTextFit(ctx, text, x, y, maxWidth, baseSize, fontFamily, bold) {
+        const clean = String(text || '').trim();
+        if (!clean) return;
+        let size = baseSize;
+        while (size > 10) {
+          ctx.font = `${bold ? 'bold ' : ''}${size}px ${fontFamily}`;
+          if (ctx.measureText(clean).width <= maxWidth) break;
+          size -= 1;
+        }
+        ctx.fillText(clean, x, y);
+      }
+
+      function renderPageToCanvas(options) {
+        const opts = options || {};
+        const startMeasure = opts.startMeasure || 0;
+        const endMeasure = opts.endMeasure !== undefined ? opts.endMeasure : state.measures.length;
+        const isLastPage = opts.isLastPage !== undefined ? opts.isLastPage : true;
+        const pageNum = opts.pageNum || 1;
+        const totalPages = opts.totalPages || 1;
+
+        const sliceMeasures = state.measures.slice(startMeasure, endMeasure);
+        const cols = measuresPerRow;
+        const rows = Math.max(1, Math.ceil(sliceMeasures.length / cols));
+        const width = 1240;
+        const padding = 40;
+        const cellW = (width - padding * 2) / cols;
+        const cellH = 126;
+
+        const chordFont = '"Bradley Hand", "Chalkboard SE", "Comic Sans MS", cursive, sans-serif';
+        const uiFont = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+
+        const tempCanvas = document.createElement('canvas');
+        const tempCtx = tempCanvas.getContext('2d');
+        tempCtx.font = `15px ${chordFont}`;
+        const footerCombined = [state.footerNote, state.copyright].filter(Boolean).join('   ·   ');
+        const footerLines = isLastPage && footerCombined
+          ? wrapCanvasText(tempCtx, footerCombined, width - padding * 2)
+          : [];
+
+        const headerH = 132;
+        const footerH = isLastPage ? Math.max(54, 24 + footerLines.length * 22) : 42;
+        const maxCanvasHeight = 7600;
+        const rawHeight = headerH + rows * cellH + footerH;
+        const scale = rawHeight > maxCanvasHeight ? maxCanvasHeight / rawHeight : 1;
+
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(width * scale);
+        canvas.height = Math.round(rawHeight * scale);
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return canvas;
+
+        ctx.scale(scale, scale);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, width, rawHeight);
+
+        ctx.fillStyle = '#18181b';
+        drawCanvasTextFit(ctx, state.title || "Grille d'accords", padding, 46, width - 380, 28, chordFont, true);
+        ctx.fillStyle = '#52525b';
+        drawCanvasTextFit(ctx, state.artist || '', padding, 76, width - 380, 18, chordFont, false);
+
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#18181b';
+        ctx.font = `bold 14px ${uiFont}`;
+        ctx.fillText(`${state.timeSignature} · Ton : ${state.key} · ${state.tempo} BPM`, width - padding, 44);
+
+        if (state.credit) {
+          ctx.fillStyle = '#57534e';
+          drawCanvasTextFit(ctx, state.credit, width - padding, 68, 340, 13, uiFont, false);
+        }
+
+        if (totalPages > 1) {
+          ctx.fillStyle = '#78716c';
+          ctx.font = `bold 12px ${uiFont}`;
+          ctx.fillText(`Page ${pageNum} / ${totalPages}`, width - padding, 92);
+        }
+        ctx.textAlign = 'left';
+
+        ctx.strokeStyle = '#18181b';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(padding, 108);
+        ctx.lineTo(width - padding, 108);
+        ctx.stroke();
+
+        const gridTop = headerH;
+        const n = state.beatsPerBar;
+
+        sliceMeasures.forEach((m, localIdx) => {
+          const globalIdx = startMeasure + localIdx;
+          const r = Math.floor(localIdx / cols);
+          const c = localIdx % cols;
+          const x = padding + c * cellW;
+          const y = gridTop + r * cellH;
+
+          ctx.strokeStyle = '#18181b';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(x, y, cellW, cellH);
+
+          if (m.repeatStart) {
+            ctx.fillStyle = '#18181b';
+            ctx.fillRect(x + 2, y, 5, cellH);
+            ctx.beginPath();
+            ctx.arc(x + 12, y + cellH * 0.42, 2.5, 0, Math.PI * 2);
+            ctx.arc(x + 12, y + cellH * 0.58, 2.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          if (m.repeatEnd) {
+            ctx.fillStyle = '#18181b';
+            ctx.fillRect(x + cellW - 7, y, 5, cellH);
+            ctx.beginPath();
+            ctx.arc(x + cellW - 12, y + cellH * 0.42, 2.5, 0, Math.PI * 2);
+            ctx.arc(x + cellW - 12, y + cellH * 0.58, 2.5, 0, Math.PI * 2);
+            ctx.fill();
+            const repCnt = Math.max(2, parseInt(m.repeatCount, 10) || 2);
+            ctx.font = `bold 11px ${uiFont}`;
+            ctx.textAlign = 'right';
+            ctx.fillText(`×${repCnt}`, x + cellW - 18, y + cellH - 8);
+            ctx.textAlign = 'left';
+          }
+
+          ctx.fillStyle = '#71717a';
+          ctx.font = `bold 12px ${uiFont}`;
+          ctx.fillText(String(globalIdx + 1), x + 6, y + 16);
+
+          if (m.section) {
+            ctx.fillStyle = '#b45309';
+            ctx.font = `bold 12px ${uiFont}`;
+            ctx.textAlign = 'right';
+            ctx.fillText(`[${m.section}]`, x + cellW - 6, y + 16);
+            ctx.textAlign = 'left';
+          }
+
+          if (m.keyChange) {
+            ctx.fillStyle = '#1d4ed8';
+            ctx.font = `bold 11px ${uiFont}`;
+            ctx.fillText(`Ton:${m.keyChange}`, x + 6, y + cellH - 8);
+          }
+
+          const durs = Array.isArray(m.durations) && m.durations.length > 0 ? m.durations : [n];
+          const mode = detectCurrentDivisionMode(m, n);
+          const hasAnyChord = (m.chords || []).some((ch) => String(ch || '').trim() !== '');
+
+          ctx.fillStyle = '#09090b';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+
+          const drawHalfRestCanvas = (cx, cy) => {
+            ctx.save();
+            ctx.strokeStyle = '#18181b';
+            ctx.fillStyle = '#18181b';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(cx - 10, cy + 3);
+            ctx.lineTo(cx + 10, cy + 3);
+            ctx.stroke();
+            ctx.fillRect(cx - 6, cy - 3, 12, 6);
+            ctx.restore();
+          };
+
+          const drawSlotContent = (txt, cx, cy, maxW, fontSize, dur) => {
+            if (txt === '𝄾') {
+              drawHalfRestCanvas(cx, cy);
+            } else if (txt) {
+              drawCanvasTextFit(ctx, txt, cx, cy, maxW, fontSize, chordFont, true);
+            } else if (hasAnyChord && durs.length > 1) {
+              ctx.fillStyle = '#a1a1aa';
+              ctx.font = `bold 13px ${uiFont}`;
+              ctx.fillText(`(${dur}t)`, cx, cy);
+              ctx.fillStyle = '#09090b';
+            }
+          };
+
+          if (mode === 'equal:2' && durs.length === 2) {
+            ctx.beginPath();
+            ctx.moveTo(x, y + cellH);
+            ctx.lineTo(x + cellW, y);
+            ctx.stroke();
+            drawSlotContent(m.chords[0], x + cellW * 0.28, y + cellH * 0.30, cellW * 0.45, 22, durs[0]);
+            drawSlotContent(m.chords[1], x + cellW * 0.72, y + cellH * 0.72, cellW * 0.45, 22, durs[1]);
+          } else if (mode === 'equal:4' && n === 4 && durs.length === 4) {
+            ctx.beginPath();
+            ctx.moveTo(x, y); ctx.lineTo(x + cellW, y + cellH);
+            ctx.moveTo(x + cellW, y); ctx.lineTo(x, y + cellH);
+            ctx.stroke();
+            drawSlotContent(m.chords[0], x + cellW * 0.16, y + cellH * 0.52, cellW * 0.26, 18, durs[0]);
+            drawSlotContent(m.chords[1], x + cellW * 0.50, y + cellH * 0.22, cellW * 0.40, 18, durs[1]);
+            drawSlotContent(m.chords[2], x + cellW * 0.50, y + cellH * 0.80, cellW * 0.40, 18, durs[2]);
+            drawSlotContent(m.chords[3], x + cellW * 0.84, y + cellH * 0.52, cellW * 0.26, 18, durs[3]);
+          } else {
+            let curX = x;
+            durs.forEach((d, sIdx) => {
+              const sw = (cellW * d) / n;
+              if (sIdx > 0) {
+                ctx.beginPath(); ctx.moveTo(curX, y); ctx.lineTo(curX, y + cellH); ctx.stroke();
+              }
+              const isRep = shouldShowRepeatSymbol(globalIdx) && sIdx === 0 && durs.length === 1;
+              const txt = isRep ? '%' : (m.chords[sIdx] || '');
+              drawSlotContent(txt, curX + sw / 2, y + cellH / 2 + 2, sw - 10, durs.length > 1 ? 20 : 26, d);
+              curX += sw;
+            });
+          }
+
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'alphabetic';
+        });
+
+        if (state.freeTexts && state.freeTexts.length > 0) {
+          const domRect = els.sheetCaptureArea ? els.sheetCaptureArea.getBoundingClientRect() : null;
+          const relW = domRect && domRect.width > 0 ? domRect.width : width;
+          const totalRows = Math.max(1, Math.ceil(state.measures.length / cols));
+          const ratioX = width / relW;
+          const pageRowStart = Math.floor(startMeasure / cols);
+          const pageRowEnd = pageRowStart + rows;
+
+          state.freeTexts.forEach((box) => {
+            if (!box.text) return;
+            const estRow = Math.max(0, Math.min(totalRows - 1, Math.floor((box.y - 120) / 125)));
+            if (totalPages > 1 && (estRow < pageRowStart || estRow >= pageRowEnd)) return;
+            const localRowOffset = totalPages > 1 ? (estRow - pageRowStart) : estRow;
+            const bx = Math.max(8, Math.min(width - 280, box.x * ratioX));
+            const by = totalPages > 1
+              ? Math.max(gridTop + 6, Math.min(gridTop + rows * cellH - 44, gridTop + localRowOffset * cellH + 10))
+              : Math.max(8, Math.min(rawHeight - 60, box.y * ratioX));
+            ctx.save();
+            ctx.font = `bold 16px ${chordFont}`;
+            const wrapped = wrapCanvasText(ctx, box.text, 240);
+            const lineH = 20;
+            const boxH = Math.max(30, wrapped.length * lineH + 12);
+            const maxLineW = wrapped.reduce((mx, l) => Math.max(mx, ctx.measureText(l).width), 90);
+            const boxW = Math.min(265, maxLineW + 20);
+
+            ctx.fillStyle = 'rgba(255, 251, 235, 0.95)';
+            ctx.strokeStyle = '#d97706';
+            ctx.lineWidth = 1.5;
+            ctx.fillRect(bx, by, boxW, boxH);
+            ctx.strokeRect(bx, by, boxW, boxH);
+
+            ctx.fillStyle = '#1c1917';
+            wrapped.forEach((line, lIdx) => ctx.fillText(line, bx + 9, by + 20 + lIdx * lineH));
+            ctx.restore();
+          });
+        }
+
+        if (isLastPage && footerLines.length > 0) {
+          ctx.font = `15px ${chordFont}`;
+          ctx.fillStyle = '#3f3f46';
+          footerLines.forEach((line, lIdx) => {
+            ctx.fillText(line, padding, gridTop + rows * cellH + 28 + lIdx * 22);
+          });
+        }
+
+        return canvas;
+      }
+
+      function renderSheetToCanvas() {
+        return renderPageToCanvas({ startMeasure: 0, endMeasure: state.measures.length, isLastPage: true, pageNum: 1, totalPages: 1 });
+      }
+
+      function exportAsPNG() {
+        try {
+          const canvas = renderSheetToCanvas();
+          const safeName = (state.title || 'grille_accords').replace(/[^a-z0-9_-]+/gi, '_').toLowerCase();
+          const triggerDownload = (href, revokeAfter) => {
+            const link = document.createElement('a');
+            link.download = `${safeName}.png`;
+            link.href = href;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            if (revokeAfter) setTimeout(() => URL.revokeObjectURL(href), 3000);
+            showToast('Export PNG généré');
+          };
+
+          if (canvas.toBlob) {
+            canvas.toBlob((blob) => {
+              if (blob) triggerDownload(URL.createObjectURL(blob), true);
+              else triggerDownload(canvas.toDataURL('image/png'), false);
+            }, 'image/png');
+          } else {
+            triggerDownload(canvas.toDataURL('image/png'), false);
+          }
+        } catch (_err) {
+          showToast("Erreur lors de l'export PNG");
+        }
+      }
+
+      function exportAsPdfPopup() {
+        try {
+          const barsPerPage = measuresPerRow * 4;
+          const totalBars = Math.max(1, state.measures.length);
+          const totalPages = Math.max(1, Math.ceil(totalBars / barsPerPage));
+          const pageImages = [];
+
+          for (let p = 0; p < totalPages; p++) {
+            const startM = p * barsPerPage;
+            const endM = Math.min(state.measures.length, startM + barsPerPage);
+            const canvas = renderPageToCanvas({ startMeasure: startM, endMeasure: endM, isLastPage: p === totalPages - 1, pageNum: p + 1, totalPages });
+            pageImages.push(canvas.toDataURL('image/jpeg', 0.94));
+          }
+
+          const w = window.open('', '_blank');
+          if (!w) {
+            showToast("Ouverture bloquée : autorisez les fenêtres contextuelles (popups) pour l'export PDF", 4200);
+            return;
+          }
+
+          const pagesHtml = pageImages
+            .map((src, idx) => `<div class="print-page${idx < pageImages.length - 1 ? ' page-break' : ''}"><img src="${src}" alt="Page ${idx + 1}"/></div>`)
+            .join('');
+
+          w.document.write(
+            `<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>${escapeHTML(state.title || 'Grille')}</title>` +
+            `<style>@page{size:A4 landscape;margin:10mm;}body{margin:0;background:#fff;}.print-page{display:flex;justify-content:center;align-items:flex-start;width:100%;}.page-break{page-break-after:always;break-after:page;}img{max-width:100%;max-height:185mm;width:auto;height:auto;}</style>` +
+            `</head><body>${pagesHtml}<script>window.onload=function(){setTimeout(function(){window.print();},120);};<\/script></body></html>`
+          );
+          w.document.close();
+        } catch (_err) {
+          showToast("Erreur lors de la préparation de l'export PDF");
+        }
+      }
+
+      async function copyGridAsText() {
+        const lines = [];
+        if (state.title) lines.push(`Titre : ${state.title}`);
+        if (state.artist) lines.push(`Artiste : ${state.artist}`);
+        if (state.credit) lines.push(`Crédit : ${state.credit}`);
+        lines.push(`Métrique : ${state.timeSignature} (${state.beatsPerBar} tps) | Tonalité : ${state.key} | Tempo : ${state.tempo} BPM`);
+        lines.push('');
+
+        const barStrings = state.measures.map((m, i) => {
+          const prefix = m.section ? `[${m.section}] ` : '';
+          const mod = m.keyChange ? ` (Ton:${m.keyChange})` : '';
+          const durs = Array.isArray(m.durations) && m.durations.length > 0 ? m.durations : [state.beatsPerBar];
+          const chords = Array.isArray(m.chords) ? m.chords : [''];
+
+          let content = '';
+          if (shouldShowRepeatSymbol(i) && durs.length === 1) {
+            content = '%';
+          } else {
+            content = chords
+              .map((c, sIdx) => {
+                const label = c === '𝄾' ? 'Demi-pause' : (c ? c : 'Silence');
+                return durs.length > 1 ? `${label}(${durs[sIdx] || 1}t)` : label;
+              })
+              .join(' / ');
+          }
+          const repOpen = m.repeatStart ? '|:' : '|';
+          const repClose = m.repeatEnd ? `:|×${Math.max(2, parseInt(m.repeatCount, 10) || 2)}` : '';
+          return `${repOpen} ${prefix}${content}${mod} ${repClose}`;
+        });
+
+        for (let i = 0; i < barStrings.length; i += measuresPerRow) {
+          lines.push(barStrings.slice(i, i + measuresPerRow).join('') + '|');
+        }
+
+        if (state.freeTexts && state.freeTexts.length > 0) {
+          const notes = state.freeTexts.map((ft) => String(ft.text || '').trim()).filter(Boolean);
+          if (notes.length > 0) {
+            lines.push('', 'Annotations :');
+            notes.forEach((nTxt) => lines.push(`- ${nTxt}`));
+          }
+        }
+
+        if (state.footerNote) lines.push('', `Note : ${state.footerNote}`);
+        if (state.copyright) lines.push('', state.copyright);
+
+        const text = lines.join('\n');
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          try {
+            await navigator.clipboard.writeText(text);
+            showToast('Grille complète copiée dans le presse-papiers');
+            return;
+          } catch (_err) {}
+        }
+
+        const temp = document.createElement('textarea');
+        temp.value = text;
+        temp.style.position = 'fixed';
+        temp.style.opacity = '0';
+        document.body.appendChild(temp);
+        temp.select();
+        let copied = false;
+        try { copied = document.execCommand('copy'); } catch (_err) { copied = false; }
+        document.body.removeChild(temp);
+        showToast(copied ? 'Grille complète copiée dans le presse-papiers' : 'Copie impossible sur ce navigateur');
+      }
+
+      function bindTextSync(inputA, inputB, propName) {
+        const handler = (e) => {
+          state[propName] = e.target.value;
+          if (inputA && inputA !== e.target) inputA.value = state[propName];
+          if (inputB && inputB !== e.target) inputB.value = state[propName];
+          saveStateToLocal();
+        };
+        if (inputA) inputA.addEventListener('input', handler);
+        if (inputB) inputB.addEventListener('input', handler);
+      }
+
+      bindTextSync(els.panelTitleInput, els.songTitleInput, 'title');
+      bindTextSync(els.panelArtistInput, els.artistInput, 'artist');
+      bindTextSync(els.panelCopyrightInput, els.copyrightInput, 'copyright');
+
+      if (els.creditInput) els.creditInput.addEventListener('input', (e) => { state.credit = e.target.value; saveStateToLocal(); });
+      if (els.footerNoteInput) els.footerNoteInput.addEventListener('input', (e) => { state.footerNote = e.target.value; saveStateToLocal(); });
+
+      if (els.measuresPerRowSelect) {
+        try {
+          const savedColumns = parseInt(localStorage.getItem('grille_measures_per_row') || '4', 10);
+          if ([4, 6, 8, 10].includes(savedColumns)) measuresPerRow = savedColumns;
+        } catch (e) {}
+        els.measuresPerRowSelect.value = String(measuresPerRow);
+        els.measuresPerRowSelect.addEventListener('change', (e) => {
+          const requested = parseInt(e.target.value, 10);
+          measuresPerRow = [4, 6, 8, 10].includes(requested) ? requested : 4;
+          try { localStorage.setItem('grille_measures_per_row', String(measuresPerRow)); } catch (err) {}
+          rebuildGridDOM();
+          renderFreeTexts();
+        });
+      }
+
+      if (els.presetSelect) els.presetSelect.addEventListener('change', (e) => applyPreset(e.target.value));
+      if (els.measuresCountInput) els.measuresCountInput.addEventListener('change', (e) => setMeasuresCount(e.target.value));
+      if (els.add4BarsBtn) els.add4BarsBtn.addEventListener('click', () => setMeasuresCount(state.measures.length + 4));
+      if (els.add8BarsBtn) els.add8BarsBtn.addEventListener('click', () => setMeasuresCount(state.measures.length + 8));
+      if (els.add16BarsBtn) els.add16BarsBtn.addEventListener('click', () => setMeasuresCount(state.measures.length + 16));
+
+      if (els.timeSignatureSelect) {
+        els.timeSignatureSelect.addEventListener('change', (e) => {
+          const sig = e.target.value;
+          if (sig === 'custom') { updateMeter(state.beatsPerBar, `${state.beatsPerBar}/4`); return; }
+          const topBeat = parseInt(sig.split('/')[0], 10);
+          updateMeter(!Number.isNaN(topBeat) ? topBeat : state.beatsPerBar, sig);
+        });
+      }
+
+      if (els.beatsPerBarInput) {
+        els.beatsPerBarInput.addEventListener('change', (e) => {
+          const n = Math.max(2, Math.min(12, parseInt(e.target.value, 10) || 4));
+          const sig = n === 4 ? '4/4' : (n === 3 ? '3/4' : (n === 2 ? '2/4' : (n === 6 ? '6/8' : `${n}/4`)));
+          updateMeter(n, sig);
+        });
+      }
+
+      if (els.keySelect) {
+        els.keySelect.addEventListener('change', (e) => {
+          state.key = e.target.value;
+          refreshTargetKeySelect();
+          updateGridStats();
+          saveStateToLocal();
+          if (openMenuMeasureIndex >= 0 && floatingPopMenu) populateMeasurePopMenu(floatingPopMenu, openMenuMeasureIndex);
+        });
+      }
+
+      if (els.tempoInput) {
+        els.tempoInput.addEventListener('input', (e) => {
+          state.tempo = Math.max(40, Math.min(260, parseInt(e.target.value, 10) || 120));
+          updateGridStats();
+          saveStateToLocal();
+        });
+      }
+
+      if (els.repeatModeSelect) {
+        els.repeatModeSelect.addEventListener('change', (e) => {
+          state.repeatMode = e.target.value;
+          rebuildGridDOM();
+          saveStateToLocal();
+        });
+      }
+
+      if (els.addSeqItemBtn) els.addSeqItemBtn.addEventListener('click', () => addSequenceItem(false));
+      if (els.addSeqRestBtn) els.addSeqRestBtn.addEventListener('click', () => addSequenceItem(true));
+      if (els.seqChordInput) {
+        els.seqChordInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') { e.preventDefault(); addSequenceItem(false); }
+        });
+      }
+      if (els.generateNormalizedGridBtn) els.generateNormalizedGridBtn.addEventListener('click', generateNormalizedGrid);
+      if (els.loadFromGridBtn) els.loadFromGridBtn.addEventListener('click', importCurrentGridToSequence);
+      if (els.clearSeqBtn) {
+        els.clearSeqBtn.addEventListener('click', () => {
+          state.chordSequence = [];
+          renderSequenceBuilder();
+          commitDiscreteAction();
+          showToast("Séquence d'accords vidée");
+        });
+      }
+
+      if (els.chordInput) {
+        els.chordInput.addEventListener('input', (e) => {
+          const m = state.measures[state.selectedIndex];
+          if (!m) return;
+          const slot = Math.max(0, Math.min((m.chords ? m.chords.length : 1) - 1, state.selectedSlotIndex || 0));
+          m.chords[slot] = e.target.value;
+          delete m._divisionSource;
+          m.manualRepeat = false;
+          updateSingleCellDOM(state.selectedIndex);
+          if (state.selectedIndex + 1 < state.measures.length) updateSingleCellDOM(state.selectedIndex + 1);
+          saveStateToLocal();
+        });
+      }
+
+      if (els.divisionModeSelect) {
+        els.divisionModeSelect.addEventListener('change', (e) => {
+          const mode = e.target.value;
+          if (mode === 'custom') return;
+          const m = state.measures[state.selectedIndex];
+          if (!m) return;
+          applyDivisionToMeasure(m, mode, state.beatsPerBar);
+          state.selectedSlotIndex = 0;
+          updateSingleCellDOM(state.selectedIndex);
+          syncEditorInputs();
+          saveStateToLocal();
+        });
+      }
+
+      if (els.toggleRepeatBtn) {
+        els.toggleRepeatBtn.addEventListener('click', () => {
+          const m = state.measures[state.selectedIndex];
+          if (!m) return;
+          m.manualRepeat = !m.manualRepeat;
+          updateSingleCellDOM(state.selectedIndex);
+          commitDiscreteAction();
+        });
+      }
+
+      const repStartBtn = document.getElementById('toggleRepeatStartBtn');
+      if (repStartBtn) {
+        repStartBtn.addEventListener('click', () => {
+          const m = state.measures[state.selectedIndex];
+          if (!m) return;
+          m.repeatStart = !m.repeatStart;
+          updateSingleCellDOM(state.selectedIndex);
+          syncEditorInputs();
+          commitDiscreteAction();
+        });
+      }
+
+      const repEndBtn = document.getElementById('toggleRepeatEndBtn');
+      if (repEndBtn) {
+        repEndBtn.addEventListener('click', () => {
+          const m = state.measures[state.selectedIndex];
+          if (!m) return;
+          m.repeatEnd = !m.repeatEnd;
+          if (m.repeatEnd && !m.repeatCount) m.repeatCount = 2;
+          updateSingleCellDOM(state.selectedIndex);
+          syncEditorInputs();
+          commitDiscreteAction();
+        });
+      }
+
+      const repCountSel = document.getElementById('repeatCountSelect');
+      if (repCountSel) {
+        repCountSel.addEventListener('change', (e) => {
+          const m = state.measures[state.selectedIndex];
+          if (!m) return;
+          m.repeatCount = Math.max(2, Math.min(8, parseInt(e.target.value, 10) || 2));
+          m.repeatEnd = true;
+          updateSingleCellDOM(state.selectedIndex);
+          commitDiscreteAction();
+        });
+      }
+
+      const dupBtn = document.getElementById('duplicateMeasuresBtn');
+      if (dupBtn) dupBtn.addEventListener('click', duplicateSelectedMeasures);
+
+      if (els.sectionSelect) {
+        els.sectionSelect.addEventListener('change', (e) => {
+          const m = state.measures[state.selectedIndex];
+          if (!m) return;
+          m.section = e.target.value;
+          updateSingleCellDOM(state.selectedIndex);
+          commitDiscreteAction();
+        });
+      }
+
+      if (els.measureKeySelect) {
+        els.measureKeySelect.addEventListener('change', (e) => {
+          const m = state.measures[state.selectedIndex];
+          if (!m) return;
+          m.keyChange = e.target.value;
+          updateSingleCellDOM(state.selectedIndex);
+          if (openMenuMeasureIndex === state.selectedIndex && floatingPopMenu) populateMeasurePopMenu(floatingPopMenu, state.selectedIndex);
+          commitDiscreteAction();
+          showToast(m.keyChange ? `Changement de tonalité à la mesure ${state.selectedIndex + 1} : ${m.keyChange}` : `Tonalité rétablie à la mesure ${state.selectedIndex + 1}`);
+        });
+      }
+
+      if (els.addFreeTextBtn) els.addFreeTextBtn.addEventListener('click', addFreeTextBox);
+
+      document.querySelectorAll('.quick-chord-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const suffix = btn.getAttribute('data-suffix') || '';
+          const m = state.measures[state.selectedIndex];
+          if (!m) return;
+          const slot = Math.max(0, Math.min((m.chords ? m.chords.length : 1) - 1, state.selectedSlotIndex || 0));
+          const cur = String(m.chords[slot] || '').trim();
+          const { main, bass } = splitChordAndBass(cur);
+          const baseSource = main || getEffectiveKeyAtMeasure(state.selectedIndex);
+          const rootMatch = baseSource.match(/^([A-G][#b]?)/);
+          const root = rootMatch ? rootMatch[1] : baseSource;
+          m.chords[slot] = buildChordWithBass(root + suffix, bass);
+          m.manualRepeat = false;
+          updateSingleCellDOM(state.selectedIndex);
+          syncEditorInputs();
+          saveStateToLocal();
+        });
+      });
+
+      if (els.transposeDownBtn) els.transposeDownBtn.addEventListener('click', () => transposeAll(-1));
+      if (els.transposeUpBtn) els.transposeUpBtn.addEventListener('click', () => transposeAll(1));
+      if (els.playStopBtn) els.playStopBtn.addEventListener('click', togglePlayback);
+      if (els.exportPngBtn) els.exportPngBtn.addEventListener('click', exportAsPNG);
+      if (els.exportPdfBtn) els.exportPdfBtn.addEventListener('click', exportAsPDF);
+      if (els.copyTextBtn) els.copyTextBtn.addEventListener('click', copyGridAsText);
+      if (els.printBtn) els.printBtn.addEventListener('click', () => window.print());
+
+      document.addEventListener('click', (ev) => {
+        if (!floatingPopMenu) return;
+        const clickedInsideMenu = floatingPopMenu.contains(ev.target);
+        const clickedMeasure = ev.target.closest ? ev.target.closest('.measure-cell') : null;
+        if (!clickedInsideMenu && !clickedMeasure) closeMeasurePopMenu();
+      });
+      document.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Escape' && floatingPopMenu) closeMeasurePopMenu();
+      });
+
+      // Options mineures dans les sélecteurs de tonalité
+      [['keySelect', ''], ['measureKeySelect', 'Moduler -> ']].forEach(([id, prefix]) => {
+        const sel = document.getElementById(id); if (!sel) return;
+        const og = document.createElement('optgroup'); og.label = 'Tonalités mineures';
+        MIN_KEYS.forEach((k) => { const o = document.createElement('option'); o.value = k; o.textContent = prefix + keyLabel(k); og.appendChild(o); });
+        sel.appendChild(og);
+      });
+
+      function refreshTargetKeySelect() {
+        const sel = document.getElementById('targetKeySelect'); if (!sel) return;
+        const minor = /m$/.test(state.key), list = minor ? MIN_KEYS : MAJ_KEYS;
+        sel.innerHTML = '';
+        const head = document.createElement('option'); head.value = ''; head.textContent = 'Transposer vers…'; sel.appendChild(head);
+        list.forEach((k) => { if (k === state.key) return; const o = document.createElement('option'); o.value = k; o.textContent = '→ ' + keyLabel(k); sel.appendChild(o); });
+      }
+      const targetSel = document.getElementById('targetKeySelect');
+      if (targetSel) targetSel.addEventListener('change', (e) => {
+        const to = e.target.value; if (!to) return;
+        const from = /^([A-G][#b]?)/.exec(state.key), dst = /^([A-G][#b]?)/.exec(to);
+        let d = mod12(pcOfRoot(dst[1]) - pcOfRoot(from[1])); if (d > 6) d -= 12;
+        if (d) { transposeAll(d); state.key = to; syncEditorInputs(); saveStateToLocal(); }
+        e.target.value = '';
+      });
+      const chordInEl = document.getElementById('chordInput');
+      if (chordInEl) chordInEl.addEventListener('change', (e) => {
+        const v = e.target.value.trim();
+        if (v && v !== '𝄾' && v !== 'N.C.' && !v.split('·').every((p) => CHORD_RE.test(p.trim()))) {
+          showToast(`« ${v} » n'est pas un accord reconnu : affiché tel quel, jamais transposé`, 3200);
+        }
+      });
+
+      const EASY = new Set(['C', 'D', 'E', 'G', 'A', 'Am', 'Em', 'Dm', 'E7', 'A7', 'D7', 'G7', 'C7', 'B7', 'Am7', 'Em7', 'Dm7', 'Cmaj7', 'Fmaj7', 'Gmaj7', 'Dsus2', 'Dsus4', 'Asus2', 'Asus4', 'Esus4', 'Cadd9', 'Gsus4']);
+      const normQ = (q) => q.replace(/^min/, 'm').replace(/^-/, 'm').replace(/^(M7|Δ7?)/, 'maj7').replace(/^maj$/, '').replace(/^sus$/, 'sus4');
+      function collectChords() {
+        const out = [];
+        state.measures.forEach((m) => (m.chords || []).forEach((c) => String(c || '').split('·').forEach((p) => { const mm = CHORD_RE.exec(p.trim()); if (mm) out.push({ pc: pcOfRoot(mm[1]), qual: mm[2] || '' }); })));
+        return out;
+      }
+      function updateCapoAdvice() {
+        const el = document.getElementById('capoAdvice'); if (!el) return;
+        const ch = collectChords(); if (!ch.length) { el.textContent = ''; el.removeAttribute('title'); return; }
+        const res = [];
+        for (let k = 0; k <= 7; k++) {
+          const shapes = [...new Set(ch.map((c) => CHROMATIC_SHARP[mod12(c.pc - k)] + normQ(c.qual)))];
+          const easy = shapes.filter((s) => EASY.has(s)).length;
+          res.push({ k, shapes, easy, score: easy / shapes.length });
+        }
+        res.sort((a, b) => b.score - a.score || a.k - b.k);
+        const b = res[0];
+        const alt = res.find((r) => r.k !== b.k && r.score >= b.score * 0.85);
+        const parts = [];
+        if (b.k === 0) parts.push(`Capo : aucun nécessaire (accordage standard · ${b.easy}/${b.shapes.length} formes ouvertes)`);
+        else parts.push(`Capo conseillé : case ${b.k} → formes ${b.shapes.slice(0, 10).join(' ')} (${b.easy}/${b.shapes.length} formes ouvertes)`);
+        if (alt) parts.push(alt.k === 0 ? `Alternative : sans capo (${alt.easy}/${alt.shapes.length})` : `Alternative : capo ${alt.k} (${alt.easy}/${alt.shapes.length})`);
+        el.textContent = parts.join(' · ');
+        const nonEasy = b.shapes.filter((s) => !EASY.has(s));
+        el.title = nonEasy.length
+          ? `Tonalité réelle : ${state.key} · Formes barrées / moins courantes : ${nonEasy.join(', ')}`
+          : `Tonalité réelle : ${state.key} · Toutes les formes sont ouvertes / courantes`;
+      }
+
+      const PB = { timer: null, raf: 0, next: 0, m: 0, s: 0, b: 0, q: [], voices: [], repLeft: new Map() };
+      const chordsOn = () => { const c = document.getElementById('playChordsChk'); return !c || c.checked; };
+      const bpmNow = () => Math.max(40, Math.min(260, parseInt(state.tempo, 10) || 120));
+      function ensureAudio() {
+        if (!audioCtx) { const C = window.AudioContext || window.webkitAudioContext; if (C) audioCtx = new C(); }
+        if (audioCtx && !audioCtx._bus) {
+          const g = audioCtx.createGain(); g.gain.value = 0.9;
+          const comp = audioCtx.createDynamicsCompressor(); g.connect(comp); comp.connect(audioCtx.destination);
+          audioCtx._bus = g;
+        }
+        return audioCtx;
+      }
+      function clickAt(t, level) {
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = 'triangle'; o.frequency.value = level === 2 ? 920 : level === 1 ? 740 : 560;
+        const peak = level === 2 ? 0.11 : level === 1 ? 0.075 : 0.045;
+        g.gain.setValueAtTime(peak, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.06);
+        o.connect(g); g.connect(audioCtx._bus); o.start(t); o.stop(t + 0.08);
+      }
+      function chordMidis(name) {
+        const m = CHORD_RE.exec(String(name || '').split('·')[0].trim()); if (!m) return null;
+        const pc = pcOfRoot(m[1]), q = m[2] || '';
+        let third = 4, fifth = 7, sev = null; const extra = [];
+        if (/^(m(?!aj)|min|-)/.test(q)) third = 3;
+        if (/dim|°|º/.test(q)) { third = 3; fifth = 6; if (/7/.test(q)) sev = 9; }
+        if (/ø|m7b5|m7\(b5\)/.test(q)) { third = 3; fifth = 6; sev = 10; }
+        if (/aug|\+/.test(q)) fifth = 8;
+        if (/sus2/.test(q)) third = 2; else if (/sus/.test(q)) third = 5;
+        const maj7 = /maj|Δ|M(?![a-z])/.test(q);
+        if (maj7 && /7|9|11|13/.test(q)) sev = 11; else if (sev === null && /7|9|11|13/.test(q) && !/add/.test(q)) sev = 10;
+        if (/(^|[^\d])6/.test(q) && sev === null) sev = 9;
+        if (/b5/.test(q) && !/m7b5|ø/.test(q)) fifth = 6; if (/#5/.test(q)) fifth = 8;
+        if (/b9/.test(q)) extra.push(13); if (/#9/.test(q)) extra.push(15);
+        if (/(^|[^b#])9/.test(q)) extra.push(14); if (/11/.test(q)) extra.push(17); if (/13/.test(q)) extra.push(21);
+        let iv = /^5$/.test(q) ? [0, 7] : [0, third, fifth].concat(sev === null ? [] : [sev], extra);
+        iv = [...new Set(iv)].sort((a, b) => a - b);
+        const base = 48 + mod12(pc + 3) - 3, bassPc = m[3] ? pcOfRoot(m[3]) : pc;
+        return { tones: iv.map((i) => base + i), bass: 36 + mod12(bassPc + 3) - 3 };
+      }
+      const freqOf = (m) => 440 * Math.pow(2, (m - 69) / 12);
+      function padNote(f, t, dur, vol, type) {
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain(), end = t + Math.max(0.15, dur);
+        o.type = type; o.frequency.value = f;
+        g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.02);
+        g.gain.setTargetAtTime(vol * 0.55, t + 0.02, 0.35); g.gain.setTargetAtTime(0.0001, end - 0.06, 0.04);
+        o.connect(g); g.connect(audioCtx._bus); o.start(t); o.stop(end + 0.3);
+        const entry = { g, o, stopped: false };
+        o.onended = () => { entry.stopped = true; };
+        PB.voices.push(entry);
+        if (PB.voices.length > 80) {
+          const evicted = PB.voices.splice(0, 40);
+          const now = audioCtx.currentTime;
+          evicted.forEach((v) => {
+            if (v.stopped) return;
+            try { v.g.gain.cancelScheduledValues(now); v.g.gain.setValueAtTime(0.0001, now); v.o.stop(now + 0.02); v.stopped = true; } catch (e) {}
+          });
+        }
+      }
+      function playChordAt(name, t, dur) {
+        const c = chordMidis(name); if (!c) return;
+        const vol = 0.16 / Math.sqrt(c.tones.length);
+        c.tones.forEach((m) => padNote(freqOf(m), t, dur, vol, 'triangle'));
+        padNote(freqOf(c.bass), t, dur, 0.13, 'sine');
+      }
+      function schedule() {
+        if (!state.isPlaying || !audioCtx) return;
+        while (PB.next < audioCtx.currentTime + 0.15) {
+          const mc = state.measures.length; if (!mc) { stopPlayback(); return; }
+          if (PB.m >= mc) PB.m = 0;
+          const m = state.measures[PB.m], durs = Array.isArray(m.durations) && m.durations.length ? m.durations : [state.beatsPerBar];
+          if (PB.s >= durs.length) { PB.s = 0; PB.b = 0; }
+          let beatInMeasure = PB.b; for (let i = 0; i < PB.s; i++) beatInMeasure += durs[i] || 1;
+          let level = 0;
+          if (beatInMeasure === 0) level = 2; else if (state.timeSignature === '6/8' && beatInMeasure === 3) level = 1; else if (state.beatsPerBar === 4 && beatInMeasure === 2) level = 1;
+          clickAt(PB.next, level);
+          if (PB.b === 0 && chordsOn()) playChordAt((m.chords || [])[PB.s], PB.next, (durs[PB.s] || 1) * 60 / bpmNow());
+          PB.q.push({ t: PB.next, m: PB.m, s: PB.s });
+          PB.b++;
+          if (PB.b >= (durs[PB.s] || 1)) {
+            PB.b = 0;
+            PB.s++;
+            if (PB.s >= durs.length) {
+              PB.s = 0;
+              if (m.repeatEnd) {
+                const needed = Math.max(2, parseInt(m.repeatCount, 10) || 2);
+                const used = PB.repLeft.get(PB.m) || 0;
+                if (used < needed - 1) {
+                  PB.repLeft.set(PB.m, used + 1);
+                  let startIdx = 0;
+                  for (let k = PB.m; k >= 0; k--) {
+                    if (state.measures[k] && state.measures[k].repeatStart) { startIdx = k; break; }
+                  }
+                  PB.m = startIdx;
+                } else {
+                  PB.repLeft.delete(PB.m);
+                  PB.m = (PB.m + 1) % mc;
+                }
+              } else {
+                PB.m = (PB.m + 1) % mc;
+              }
+            }
+          }
+          PB.next += 60 / bpmNow();
+        }
+      }
+      function uiLoop() {
+        if (!state.isPlaying) return;
+        let last = null; while (PB.q.length && PB.q[0].t <= audioCtx.currentTime) last = PB.q.shift();
+        if (last && (state.playMeasureIndex !== last.m || state.playSlotIndex !== last.s)) { state.playMeasureIndex = last.m; state.playSlotIndex = last.s; updateAllSelectionClasses(); }
+        PB.raf = requestAnimationFrame(uiLoop);
+      }
+      function stopPlayback() {
+        state.isPlaying = false; state.playMeasureIndex = -1; state.playSlotIndex = -1;
+        if (PB.timer) { clearInterval(PB.timer); PB.timer = null; }
+        cancelAnimationFrame(PB.raf); PB.q.length = 0; PB.repLeft.clear();
+        if (audioCtx) { const now = audioCtx.currentTime; PB.voices.forEach((v) => { if (v.stopped) return; try { v.g.gain.cancelScheduledValues(now); v.g.gain.setTargetAtTime(0.0001, now, 0.03); v.o.stop(now + 0.25); v.stopped = true; } catch (e) {} }); }
+        PB.voices.length = 0;
+        if (els.playStopLabel) els.playStopLabel.textContent = 'Écouter';
+        updateAllSelectionClasses();
+      }
+      function togglePlayback() {
+        if (state.isPlaying) { stopPlayback(); return; }
+        if (!state.measures.length) return;
+        const ctx = ensureAudio(); if (!ctx) { showToast('Audio indisponible sur cet appareil', 3000); return; }
+        state.isPlaying = true; if (els.playStopLabel) els.playStopLabel.textContent = 'Stop';
+        PB.m = Math.max(0, Math.min(state.measures.length - 1, state.selectedIndex || 0)); PB.s = 0; PB.b = 0; PB.q.length = 0;
+        const go = () => { if (!state.isPlaying) return; PB.next = ctx.currentTime + 0.08; PB.timer = setInterval(schedule, 25); schedule(); PB.raf = requestAnimationFrame(uiLoop); };
+        if (ctx.state === 'suspended') ctx.resume().then(go, go); else go();
+      }
+      const chordsChk = document.getElementById('playChordsChk');
+      if (chordsChk) { try { chordsChk.checked = localStorage.getItem('grille_play_chords') !== '0'; } catch (e) {} chordsChk.addEventListener('change', () => { try { localStorage.setItem('grille_play_chords', chordsChk.checked ? '1' : '0'); } catch (e) {} }); }
+
+      function dataUrlToBytes(u) { const b = atob(u.split(',')[1]), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; }
+      function pdfHexTitle(s) {
+        let h = 'FEFF'; for (const ch of String(s || 'Grille')) { let c = ch.codePointAt(0); if (c > 0xFFFF) { c -= 0x10000; h += ((0xD800 + (c >> 10)).toString(16)).padStart(4, '0') + ((0xDC00 + (c & 1023)).toString(16)).padStart(4, '0'); } else h += c.toString(16).padStart(4, '0'); }
+        return '<' + h + '>';
+      }
+      function buildPdf(pages, title) {
+        const enc = new TextEncoder(), chunks = [], offs = []; let len = 0;
+        const put = (d) => { const b = typeof d === 'string' ? enc.encode(d) : d; chunks.push(b); len += b.length; };
+        const W = 841.89, H = 595.28, M = 28, n = pages.length, N = 3 + 3 * n;
+        put(new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d, 0x31, 0x2e, 0x34, 0x0a, 0x25, 0xe2, 0xe3, 0xcf, 0xd3, 0x0a]));
+        const begin = (id) => { offs[id] = len; put(id + ' 0 obj\n'); };
+        begin(1); put('<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+        begin(2); put(`<< /Type /Pages /Count ${n} /Kids [${pages.map((_, i) => (4 + 3 * i) + ' 0 R').join(' ')}] >>\nendobj\n`);
+        begin(3); put(`<< /Title ${pdfHexTitle(title)} /Producer (Generateur de grille d'accords) >>\nendobj\n`);
+        pages.forEach((p, i) => {
+          const s = Math.min((W - 2 * M) / p.w, (H - 2 * M) / p.h), dw = p.w * s, dh = p.h * s, x = (W - dw) / 2, y = H - M - dh;
+          const content = `q ${dw.toFixed(2)} 0 0 ${dh.toFixed(2)} ${x.toFixed(2)} ${y.toFixed(2)} cm /Im0 Do Q`;
+          begin(4 + 3 * i); put(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /XObject << /Im0 ${6 + 3 * i} 0 R >> >> /Contents ${5 + 3 * i} 0 R >>\nendobj\n`);
+          begin(5 + 3 * i); put(`<< /Length ${content.length} >>\nstream\n${content}\nendstream\nendobj\n`);
+          begin(6 + 3 * i); put(`<< /Type /XObject /Subtype /Image /Width ${p.w} /Height ${p.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${p.bytes.length} >>\nstream\n`); put(p.bytes); put('\nendstream\nendobj\n');
+        });
+        const xref = len; put(`xref\n0 ${N + 1}\n0000000000 65535 f \n`);
+        for (let id = 1; id <= N; id++) put(String(offs[id]).padStart(10, '0') + ' 00000 n \n');
+        put(`trailer\n<< /Size ${N + 1} /Root 1 0 R /Info 3 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
+        return new Blob(chunks, { type: 'application/pdf' });
+      }
+      const fileStem = () => (state.title || 'grille').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w-]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 50) || 'grille';
+      function downloadBlob(blob, name) {
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+        document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      }
+      function exportAsPDF() {
+        try {
+          const bars = measuresPerRow * 4, total = Math.max(1, state.measures.length), pages = Math.ceil(total / bars), imgs = [];
+          for (let p = 0; p < pages; p++) {
+            const c = renderPageToCanvas({ startMeasure: p * bars, endMeasure: Math.min(state.measures.length, (p + 1) * bars), isLastPage: p === pages - 1, pageNum: p + 1, totalPages: pages });
+            imgs.push({ w: c.width, h: c.height, bytes: dataUrlToBytes(c.toDataURL('image/jpeg', 0.94)) });
+          }
+          downloadBlob(buildPdf(imgs, state.title), fileStem() + '.pdf');
+          showToast('PDF créé : fichier téléchargé');
+        } catch (err) { exportAsPdfPopup(); }
+      }
+
+      const SECTION_OK = ['', 'A', 'B', 'C', 'Intro', 'Outro'];
+      const clampNum = (v, lo, hi, d) => { v = Number(v); return Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d; };
+      const s2 = (v, n) => (typeof v === 'string' ? v.slice(0, n) : '');
+      function sanitizePayload(saved) {
+        if (!saved || typeof saved !== 'object' || !Array.isArray(saved.measures) || !saved.measures.length) return null;
+        const bpb = Math.round(clampNum(saved.beatsPerBar, 2, 12, 4));
+        const measures = normalizeMeasureList(saved.measures.slice(0, MAX_MEASURES), bpb);
+        if (!measures.length) return null;
+        measures.forEach((m) => {
+          m.chords = (m.chords || []).map((c) => s2(String(c == null ? '' : c), 24));
+          m.section = SECTION_OK.includes(m.section) ? m.section : '';
+          m.repeatStart = Boolean(m.repeatStart);
+          m.repeatEnd = Boolean(m.repeatEnd);
+          m.repeatCount = Math.max(2, Math.min(8, parseInt(m.repeatCount, 10) || 2));
+          m.keyChange = ALL_KEYS.includes(m.keyChange) ? m.keyChange : '';
+        });
+        return {
+          title: s2(saved.title, 200), artist: s2(saved.artist, 200), credit: s2(saved.credit, 200), footerNote: s2(saved.footerNote, 300), copyright: s2(saved.copyright, 200),
+          beatsPerBar: bpb, timeSignature: /^\d{1,2}\/\d{1,2}$/.test(saved.timeSignature) ? saved.timeSignature : '4/4',
+          key: ALL_KEYS.includes(saved.key) ? saved.key : 'C', repeatMode: saved.repeatMode === 'off' ? 'off' : 'auto', tempo: Math.round(clampNum(saved.tempo, 40, 260, 120)),
+          measures,
+          freeTexts: (Array.isArray(saved.freeTexts) ? saved.freeTexts : []).filter((f) => f && typeof f.id === 'string' && /^[\w-]{1,48}$/.test(f.id)).slice(0, 60)
+            .map((f) => ({ id: f.id, text: s2(f.text, 400), x: clampNum(f.x, -50, 2000, 20), y: clampNum(f.y, -50, 3000, 20) })),
+          chordSequence: (Array.isArray(saved.chordSequence) ? saved.chordSequence : []).filter((i) => i && typeof i === 'object').slice(0, MAX_SEQUENCE_EVENTS)
+            .map((i) => ({ chord: s2(String(i.chord == null ? '' : i.chord), 24).trim(), beats: Math.round(clampNum(i.beats, 1, 64, 1)), measureIndex: typeof i.measureIndex === 'number' ? i.measureIndex : undefined,
+              section: SECTION_OK.includes(i.section) ? i.section : '', keyChange: ALL_KEYS.includes(i.keyChange) ? i.keyChange : '', manualRepeat: Boolean(i.manualRepeat) }))
+        };
+      }
+      function applyPayload(p) {
+        stopPlayback();
+        Object.assign(state, { title: p.title, artist: p.artist, credit: p.credit, footerNote: p.footerNote, copyright: p.copyright, beatsPerBar: p.beatsPerBar, timeSignature: p.timeSignature,
+          key: p.key, repeatMode: p.repeatMode, tempo: p.tempo, measures: p.measures, freeTexts: p.freeTexts, chordSequence: p.chordSequence, selectedIndex: 0, selectedSlotIndex: 0, selectedFreeTextId: null });
+        rebuildGridDOM(); renderSequenceBuilder(); renderFreeTexts(); syncEditorInputs(); updateGridStats(); saveStateToLocal();
+      }
+
+      const HIST = { stack: [], pos: -1 };
+      function histButtons() {
+        const u = document.getElementById('undoBtn'), r = document.getElementById('redoBtn');
+        if (u) u.disabled = HIST.pos <= 0; if (r) r.disabled = HIST.pos >= HIST.stack.length - 1;
+      }
+      function recordHistory() {
+        const snap = JSON.stringify(buildPersistPayload(), (k, v) => (k === 'savedAt' ? undefined : v));
+        if (HIST.stack[HIST.pos] === snap) return;
+        HIST.stack = HIST.stack.slice(0, HIST.pos + 1); HIST.stack.push(snap);
+        if (HIST.stack.length > 80) HIST.stack.shift();
+        HIST.pos = HIST.stack.length - 1; histButtons();
+      }
+      function stepHistory(d) {
+        const np = HIST.pos + d; if (np < 0 || np >= HIST.stack.length) return;
+        const p = sanitizePayload(JSON.parse(HIST.stack[np])); if (!p) return;
+        HIST.pos = np; applyPayload(p); histButtons(); showToast(d < 0 ? 'Annulé' : 'Rétabli', 1200);
+      }
+      const undoBtn = document.getElementById('undoBtn'), redoBtn = document.getElementById('redoBtn');
+      if (undoBtn) undoBtn.addEventListener('click', () => stepHistory(-1));
+      if (redoBtn) redoBtn.addEventListener('click', () => stepHistory(1));
+      document.addEventListener('keydown', (e) => {
+        if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+        const t = e.target, typing = t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable);
+        if (typing) return;
+        const k = e.key.toLowerCase();
+        if (k === 'z' && !e.shiftKey) { e.preventDefault(); stepHistory(-1); } else if (k === 'y' || (k === 'z' && e.shiftKey)) { e.preventDefault(); stepHistory(1); } else if (k === 'd') { e.preventDefault(); duplicateSelectedMeasures(); }
+      });
+
+      const LIB_KEY = 'grille_accords_library_v1', CUR_KEY = 'grille_accords_current_lib';
+      const el$ = (id) => document.getElementById(id);
+      const mk = (tag, props, ...kids) => {
+        const e = document.createElement(tag);
+        for (const [k, v] of Object.entries(props || {})) { if (v == null || v === false) continue; if (k === 'class') e.className = v; else if (k.startsWith('on') && typeof v === 'function') e.addEventListener(k.slice(2), v); else e.setAttribute(k, v === true ? '' : v); }
+        kids.flat().forEach((c) => { if (c != null && c !== false) e.append(c.nodeType ? c : document.createTextNode(String(c))); });
+        return e;
+      };
+      const newLibId = () => 'lib_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      const SAFE_ID = /^[\w-]{1,48}$/;
+      function cleanEntry(e) {
+        if (!e || typeof e !== 'object') return null;
+        const payload = sanitizePayload(e.payload); if (!payload) return null;
+        return { id: typeof e.id === 'string' && SAFE_ID.test(e.id) ? e.id : newLibId(), name: s2(e.name, 120).trim() || payload.title || 'Sans titre', savedAt: clampNum(e.savedAt, 0, 4e12, Date.now()), payload };
+      }
+      function readLibrary() { try { const raw = JSON.parse(localStorage.getItem(LIB_KEY)); return Array.isArray(raw) ? raw.slice(0, 300).map(cleanEntry).filter(Boolean) : []; } catch (e) { return []; } }
+      let library = readLibrary(), libBackup = null, currentLibId = null;
+      try { currentLibId = localStorage.getItem(CUR_KEY) || null; } catch (e) {}
+      if (currentLibId && !library.some((x) => x.id === currentLibId)) currentLibId = null;
+      function writeLibrary() {
+        try { localStorage.setItem(LIB_KEY, JSON.stringify(library)); return true; }
+        catch (e) { showToast('Bibliothèque : stockage saturé. Exportez une sauvegarde JSON.', 4000); return false; }
+      }
+      const setCurrent = (id) => { currentLibId = id; try { if (id) localStorage.setItem(CUR_KEY, id); else localStorage.removeItem(CUR_KEY); } catch (e) {} };
+      const nowPayload = () => sanitizePayload(JSON.parse(JSON.stringify(buildPersistPayload())));
+      function afterChange() {
+        recordHistory(); updateCapoAdvice();
+        if (currentLibId) { const e = library.find((x) => x.id === currentLibId); if (e) { const p = nowPayload(); if (p) { e.payload = p; e.savedAt = Date.now(); if (state.title) e.name = state.title.slice(0, 120); writeLibrary(); } } }
+      }
+      function askChoice(msg, buttons) {
+        return new Promise((res) => {
+          const d = el$('v3Confirm'); el$('v3Msg').textContent = msg; const box = el$('v3Btns'); box.textContent = '';
+          const done = (v) => { d.oncancel = null; closeDlg(d); res(v); };
+          buttons.forEach((b) => box.append(mk('button', { type: 'button', class: 'touch-btn v3-btn ' + (b.cls || ''), onclick: () => done(b.value) }, b.label)));
+          d.oncancel = () => res(null); openDlg(d);
+        });
+      }
+      const openDlg = (d) => (d.showModal ? d.showModal() : d.setAttribute('open', ''));
+      const closeDlg = (d) => (d.close ? d.close() : d.removeAttribute('open'));
+      const fmtDate = (t) => new Date(t).toLocaleDateString('fr-FR') + ' ' + new Date(t).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+      function renderLibrary() {
+        const list = el$('libList'); list.textContent = '';
+        el$('libInfo').textContent = library.length ? `${library.length} grille(s) enregistrée(s) dans ce navigateur.` + (currentLibId ? ' La grille ouverte est mise à jour automatiquement.' : '') : 'Aucune grille enregistrée : utilisez « Enregistrer la grille actuelle ».';
+        el$('libUndoImportBtn').hidden = !libBackup;
+        library.slice().sort((a, b) => b.savedAt - a.savedAt).forEach((e) => {
+          list.append(mk('div', { class: 'v3-item' + (e.id === currentLibId ? ' v3-current' : '') },
+            mk('div', { class: 'v3-item-main' }, mk('strong', {}, e.name), mk('small', {}, ` ${e.payload.measures.length} mesures · ${e.payload.key} · ${e.payload.tempo} BPM · ${fmtDate(e.savedAt)}`)),
+            mk('div', { class: 'v3-row' },
+              mk('button', { type: 'button', class: 'touch-btn v3-btn', onclick: () => { setCurrent(e.id); applyPayload(e.payload); closeDlg(el$('libraryDialog')); showToast('Grille ouverte (Ctrl+Z / ↶ pour revenir à la précédente)', 3200); } }, 'Ouvrir'),
+              mk('button', { type: 'button', class: 'touch-btn v3-btn', onclick: () => { const c = cleanEntry({ ...e, id: newLibId(), name: e.name + ' (copie)', savedAt: Date.now() }); library.push(c); writeLibrary(); renderLibrary(); } }, 'Dupliquer'),
+              mk('button', { type: 'button', class: 'touch-btn v3-btn', onclick: () => exportJson([e], e.name) }, 'Exporter'),
+              mk('button', { type: 'button', class: 'touch-btn v3-btn v3-danger', onclick: async () => { if (await askChoice(`Supprimer « ${e.name} » de la bibliothèque ?`, [{ label: 'Annuler', value: false }, { label: 'Supprimer', value: true, cls: 'v3-danger' }])) { library = library.filter((x) => x.id !== e.id); if (currentLibId === e.id) setCurrent(null); writeLibrary(); renderLibrary(); } } }, 'Supprimer'))));
+        });
+      }
+      function saveCurrentToLibrary(asNew) {
+        const p = nowPayload(); if (!p) return;
+        const ex = !asNew && currentLibId && library.find((x) => x.id === currentLibId);
+        if (ex) { ex.payload = p; ex.savedAt = Date.now(); ex.name = state.title || ex.name; }
+        else { const e = { id: newLibId(), name: (state.title || 'Sans titre').slice(0, 120), savedAt: Date.now(), payload: p }; library.push(e); setCurrent(e.id); }
+        if (writeLibrary()) showToast(ex ? 'Grille mise à jour dans la bibliothèque' : 'Grille enregistrée dans la bibliothèque', 2200);
+        renderLibrary();
+      }
+      function exportJson(entries, name) {
+        const data = { app: 'grille-accords', version: 3, exportedAt: new Date().toISOString(), entries };
+        downloadBlob(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }), (entries.length === 1 ? (name || 'grille').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w-]+/g, '_').slice(0, 50) : 'bibliotheque-grilles') + '.json');
+        showToast('Fichier JSON exporté', 2000);
+      }
+      function entriesFromJson(raw) {
+        if (Array.isArray(raw)) return raw.map(cleanEntry).filter(Boolean);
+        if (!raw || typeof raw !== 'object') return [];
+        if (Array.isArray(raw.entries)) return raw.entries.slice(0, 300).map(cleanEntry).filter(Boolean);
+        if (raw.payload) { const e = cleanEntry(raw); return e ? [e] : []; }
+        if (Array.isArray(raw.measures)) { const e = cleanEntry({ name: raw.title, payload: raw }); return e ? [e] : []; }
+        return [];
+      }
+      async function importFile(file) {
+        if (!file) return;
+        if (file.size > 8e6) { showToast('Fichier trop volumineux (8 Mo max)', 3000); return; }
+        let imported = [];
+        try { imported = entriesFromJson(JSON.parse(await file.text())); } catch (e) {}
+        if (!imported.length) { showToast('Fichier invalide : aucune grille reconnue', 3200); return; }
+        const opts = [{ label: 'Annuler', value: null }, { label: 'Ajouter à la bibliothèque', value: 'merge' }, { label: 'Remplacer la bibliothèque', value: 'replace', cls: 'v3-danger' }];
+        if (imported.length === 1) opts.splice(1, 0, { label: "Ouvrir dans l'éditeur", value: 'open' });
+        const c = await askChoice(`Le fichier contient ${imported.length} grille(s). Votre bibliothèque en contient ${library.length}.`, opts);
+        if (!c) return;
+        if (c === 'open') { applyPayload(imported[0].payload); setCurrent(null); closeDlg(el$('libraryDialog')); showToast('Grille importée (annulable avec ↶)', 2800); return; }
+        libBackup = JSON.stringify(library);
+        if (c === 'replace') { library = imported; setCurrent(null); }
+        else { const ids = new Set(library.map((x) => x.id)); imported.forEach((e) => { while (ids.has(e.id)) e.id = newLibId(); ids.add(e.id); library.push(e); }); }
+        writeLibrary(); renderLibrary(); showToast(`${imported.length} grille(s) importée(s)`, 2600);
+      }
+      function wireLibrary() {
+        const D = el$('libraryDialog'); if (!D) return;
+        el$('libraryBtn').addEventListener('click', () => { renderLibrary(); openDlg(D); });
+        el$('libClose').addEventListener('click', () => closeDlg(D));
+        el$('libSaveBtn').addEventListener('click', () => saveCurrentToLibrary(false));
+        el$('libSaveNewBtn').addEventListener('click', () => saveCurrentToLibrary(true));
+        el$('libNewBtn').addEventListener('click', () => {
+          const p = sanitizePayload({ measures: Array.from({ length: 16 }, () => ({ chords: [''], durations: [4] })), beatsPerBar: 4, timeSignature: '4/4', key: 'C', tempo: 120, copyright: state.copyright });
+          setCurrent(null); applyPayload(p); closeDlg(D); showToast('Nouvelle grille vide (annulable avec ↶)', 2600);
+        });
+        el$('libExportAllBtn').addEventListener('click', () => { if (!library.length) { showToast('Rien à exporter', 2000); return; } exportJson(library); });
+        el$('libImportBtn').addEventListener('click', () => el$('libFileInput').click());
+        el$('libFileInput').addEventListener('change', (e) => { const f = e.target.files[0]; e.target.value = ''; importFile(f); });
+        el$('libUndoImportBtn').addEventListener('click', () => { try { library = JSON.parse(libBackup).map(cleanEntry).filter(Boolean); } catch (e) {} libBackup = null; writeLibrary(); renderLibrary(); showToast('Import annulé', 2000); });
+      }
+      wireLibrary();
+      refreshTargetKeySelect(); histButtons();
+
+      (function () {
+        const wrap = document.getElementById('seqInfoWrap');
+        const btn = document.getElementById('seqInfoBtn');
+        if (!wrap || !btn) return;
+        const setOpen = (open) => {
+          wrap.classList.toggle('is-open', open);
+          btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        };
+        btn.addEventListener('click', (e) => { e.stopPropagation(); setOpen(!wrap.classList.contains('is-open')); });
+        document.addEventListener('click', (e) => { if (!wrap.contains(e.target)) setOpen(false); });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setOpen(false); });
+      })();
+
+      loadStateFromLocal();
+      renderSequenceBuilder();
+      rebuildGridDOM();
+      renderFreeTexts();
+      syncEditorInputs();
+      updateGridStats();
+      refreshTargetKeySelect();
+      afterChange();
+    })();
+  </script>
+</body>
+</html>
