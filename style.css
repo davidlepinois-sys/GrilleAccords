@@ -45,13 +45,16 @@
     .ml-auto { margin-left: auto; }
     .mr-1 { margin-right: 0.25rem; }
     .mb-1 { margin-bottom: 0.25rem; }
+    .mb-2 { margin-bottom: 0.5rem; }
     .mb-6 { margin-bottom: 1.5rem; }
     .mt-6 { margin-top: 1.5rem; }
     .p-4 { padding: 1rem; }
+    .px-1 { padding-left: 0.25rem; padding-right: 0.25rem; }
     .px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
     .px-2\.5 { padding-left: 0.625rem; padding-right: 0.625rem; }
     .px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
     .px-3\.5 { padding-left: 0.875rem; padding-right: 0.875rem; }
+    .py-0\.5 { padding-top: 0.125rem; padding-bottom: 0.125rem; }
     .py-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; }
     .py-1\.5 { padding-top: 0.375rem; padding-bottom: 0.375rem; }
     .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
@@ -71,6 +74,7 @@
     .text-center { text-align: center; }
     .text-left { text-align: left; }
     .text-right { text-align: right; }
+    .align-middle { vertical-align: middle; }
     .text-\[11px\] { font-size: 0.6875rem; line-height: 1rem; }
     .text-xs { font-size: 0.75rem; line-height: 1rem; }
     .text-sm { font-size: 0.875rem; line-height: 1.25rem; }
@@ -346,10 +350,13 @@
 
     .rest-symbol {
       font-family: var(--ui-font);
-      font-size: 0.9rem;
+      font-size: 1.35rem;
       font-weight: 700;
-      color: #a1a1aa;
-      letter-spacing: 0.04em;
+      color: #27272a;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
       user-select: none;
     }
 
@@ -733,7 +740,6 @@
       transform: translateX(-50%) translateY(0);
     }
 
-
     .seq-info-wrap {
       position: relative;
       display: inline-flex;
@@ -786,42 +792,42 @@
       font-size: 0.72rem;
     }
 
-   @media print {
-  * {
-    -webkit-print-color-adjust: exact !important;
-    print-color-adjust: exact !important;
-    color-adjust: exact !important;
-  }
+    @media print {
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+        color-adjust: exact !important;
+      }
 
-  body {
-    background-color: #ffffff !important;
-  }
+      body {
+        background-color: #ffffff !important;
+      }
 
-  .no-print {
-    display: none !important;
-  }
+      .no-print {
+        display: none !important;
+      }
 
-  .sheet-container {
-    box-shadow: none !important;
-    border: none !important;
-    padding: 0 !important;
-  }
+      .sheet-container {
+        box-shadow: none !important;
+        border: none !important;
+        padding: 0 !important;
+      }
 
-  .free-text-box {
-    border-color: transparent !important;
-    background: transparent !important;
-    box-shadow: none !important;
-    padding: 2px 4px !important;
-  }
+      .free-text-box {
+        border-color: transparent !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        padding: 2px 4px !important;
+      }
 
-  .free-text-delete-btn {
-    display: none !important;
-  }
+      .free-text-delete-btn {
+        display: none !important;
+      }
 
-  .slot-dur-tag {
-    display: none !important;
-  }
-}
+      .slot-dur-tag {
+        display: none !important;
+      }
+    }
 
     /* ===== v3 ===== */
     .v3-chk { display: inline-flex; align-items: center; gap: .35rem; font-size: .75rem; font-weight: 700; color: #44403c; padding: 0 .5rem; min-height: 42px; }
@@ -842,7 +848,19 @@
     button:disabled { opacity: .4; cursor: default; }
     @media print { .v3-dialog, #capoAdvice { display: none !important; } }
 
-@page{size:A4 landscape;margin:10mm;}body{margin:0;background:#fff;}` +
-            `.print-page{display:flex;justify-content:center;align-items:flex-start;width:100%;}` +
-            `.page-break{page-break-after:always;break-after:page;}` +
-            `img{max-width:100%;max-height:185mm;width:auto;height:auto;}
+    @page {
+      size: A4 landscape;
+      margin: 10mm;
+    }
+
+    .print-page {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      width: 100%;
+    }
+
+    .page-break {
+      page-break-after: always;
+      break-after: page;
+    }
