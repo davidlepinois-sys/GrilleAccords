@@ -219,6 +219,11 @@ button:focus-visible {
   font-size: 0.875rem;
 }
 
+.repeat-custom-input {
+  width: 4.1rem;
+  text-align: center;
+}
+
 .quick-chord-btn {
   min-width: 42px;
   min-height: 42px;
@@ -781,6 +786,19 @@ button:focus-visible {
   background: #eff6ff;
   border-color: #93c5fd;
   color: #1e3a8a;
+}
+
+.measure-pop-num-input {
+  width: 68px;
+  min-height: 42px;
+  border: 1px solid var(--border-strong);
+  border-radius: 9px;
+  padding: 6px 8px;
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--ink-primary);
+  background: var(--bg-surface);
+  text-align: center;
 }
 
 .toast-banner {
