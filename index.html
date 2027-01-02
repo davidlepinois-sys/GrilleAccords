@@ -2471,7 +2471,9 @@
         const cols = measuresPerRow;
         const rows = Math.max(1, Math.ceil(sliceMeasures.length / cols));
         const width = 1240;
-        const padding = 40;
+        // Réduit les marges internes du rendu : la grille exploite davantage
+        // la largeur utile de la page A4 portrait, sans déformer le PDF.
+        const padding = 18;
         const cellW = (width - padding * 2) / cols;
         const cellH = 126;
 
@@ -2745,7 +2747,7 @@
         const ctx = temp.getContext('2d');
         ctx.font = '15px "Bradley Hand", "Chalkboard SE", "Comic Sans MS", cursive, sans-serif';
         const footerText = [state.footerNote, state.copyright].filter(Boolean).join('   ·   ');
-        const footerLines = footerText ? wrapCanvasText(ctx, footerText, canvasWidth - 80) : [];
+        const footerLines = footerText ? wrapCanvasText(ctx, footerText, canvasWidth - 36) : [];
         const footerHeight = footerText ? Math.max(54, 24 + footerLines.length * 22) : 42;
         const maxCanvasHeight = canvasWidth * pageHeight / pageWidth;
         const rows = Math.max(1, Math.floor((maxCanvasHeight - headerHeight - footerHeight) / cellHeight));
