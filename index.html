@@ -406,6 +406,7 @@
             );
           }
 
+          const hadCarryAtStart = carryEvents.length > 0;
           const currentEvents = [
             ...carryEvents,
             ...rawChords.map((chord, idx) => ({ chord, duration: rawDurations[idx] }))
@@ -457,7 +458,32 @@
             }
           }
 
-          resultBars.push({
+          // Conserver la grille source qui permet de revenir d'une division
+          // à une autre. Elle n'est valide que si elle couvre exactement la mesure.
+          const sourceIsValid = (source) => {
+            if (!Array.isArray(source) || source.length === 0) return false;
+            let cursor = 0;
+            for (const ev of source) {
+              const start = Number(ev && ev.start);
+              const end = Number(ev && ev.end);
+              if (!Number.isInteger(start) || !Number.isInteger(end) || start !== cursor || end <= start || end > n) return false;
+              cursor = end;
+            }
+            return cursor === n;
+          };
+          const makeDivisionSource = (chords, durations, source) => {
+            if (sourceIsValid(source)) {
+              return source.map((ev) => ({ start: Number(ev.start), end: Number(ev.end), chord: String(ev.chord == null ? '' : ev.chord) }));
+            }
+            let cursor = 0;
+            return chords.map((chord, idx) => {
+              const start = cursor;
+              cursor += Math.max(1, parseInt(durations[idx], 10) || 1);
+              return { start, end: Math.min(n, cursor), chord: String(chord == null ? '' : chord) };
+            }).filter((ev) => ev.end > ev.start);
+          };
+
+          const normalizedBar = {
             chords: barChords,
             durations: barDurations,
             manualRepeat: barManualRepeat,
@@ -467,7 +493,9 @@
             section: barSection,
             keyChange: barKeyChange,
             displayMode: raw.displayMode ? String(raw.displayMode) : ''
-          });
+          };
+          normalizedBar._divisionSource = makeDivisionSource(barChords, barDurations, hadCarryAtStart ? null : raw._divisionSource);
+          resultBars.push(normalizedBar);
         }
 
         while (carryEvents.length > 0 && resultBars.length < MAX_MEASURES) {
@@ -508,6 +536,12 @@
             }
           }
 
+          let sourceCursor = 0;
+          const carryDivisionSource = barChords.map((chord, idx) => {
+            const start = sourceCursor;
+            sourceCursor += Math.max(1, parseInt(barDurations[idx], 10) || 1);
+            return { start, end: Math.min(n, sourceCursor), chord: String(chord == null ? '' : chord) };
+          }).filter((ev) => ev.end > ev.start);
           resultBars.push({
             chords: barChords,
             durations: barDurations,
@@ -517,7 +551,8 @@
             repeatCount: 2,
             section: carrySection,
             keyChange: carryKeyChange,
-            displayMode: ''
+            displayMode: '',
+            _divisionSource: carryDivisionSource
           });
 
           carryEvents = nextCarry;
