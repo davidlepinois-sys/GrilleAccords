@@ -3508,13 +3508,35 @@
         const payload = sanitizePayload(e.payload); if (!payload) return null;
         return { id: typeof e.id === 'string' && SAFE_ID.test(e.id) ? e.id : newLibId(), name: s2(e.name, 120).trim() || payload.title || 'Sans titre', savedAt: clampNum(e.savedAt, 0, 4e12, Date.now()), payload };
       }
-      function readLibrary() { try { const raw = JSON.parse(localStorage.getItem(LIB_KEY)); return Array.isArray(raw) ? raw.slice(0, 300).map(cleanEntry).filter(Boolean) : []; } catch (e) { return []; } }
+      function readLibrary() {
+        try {
+          const stored = localStorage.getItem(LIB_KEY);
+          if (!stored) return [];
+          const raw = JSON.parse(stored);
+          if (!Array.isArray(raw)) { showToast('Bibliothèque locale illisible. Utilisez votre sauvegarde JSON.', 4500); return []; }
+          const cleaned = raw.slice(0, 300).map(cleanEntry).filter(Boolean);
+          if (raw.length && !cleaned.length) showToast('Bibliothèque locale non récupérable. Importez votre sauvegarde JSON.', 4500);
+          return cleaned;
+        } catch (e) {
+          showToast('Impossible de lire la bibliothèque locale. Importez votre sauvegarde JSON.', 4500);
+          return [];
+        }
+      }
       let library = readLibrary(), libBackup = null, currentLibId = null;
       try { currentLibId = localStorage.getItem(CUR_KEY) || null; } catch (e) {}
       if (currentLibId && !library.some((x) => x.id === currentLibId)) currentLibId = null;
       function writeLibrary() {
-        try { localStorage.setItem(LIB_KEY, JSON.stringify(library)); return true; }
-        catch (e) { showToast('Bibliothèque : stockage saturé. Exportez une sauvegarde JSON.', 4000); return false; }
+        try {
+          const serialized = JSON.stringify(library);
+          localStorage.setItem(LIB_KEY, serialized);
+          // Vérifie immédiatement que le navigateur a réellement conservé les données.
+          const check = localStorage.getItem(LIB_KEY);
+          if (check !== serialized) throw new Error('Écriture locale non confirmée');
+          return true;
+        } catch (e) {
+          showToast('Bibliothèque locale indisponible : une sauvegarde JSON va être téléchargée.', 4500);
+          return false;
+        }
       }
       const setCurrent = (id) => { currentLibId = id; try { if (id) localStorage.setItem(CUR_KEY, id); else localStorage.removeItem(CUR_KEY); } catch (e) {} };
       const nowPayload = () => sanitizePayload(JSON.parse(JSON.stringify(buildPersistPayload())));
@@ -3548,11 +3570,26 @@
         });
       }
       function saveCurrentToLibrary(asNew) {
-        const p = nowPayload(); if (!p) return;
+        const p = nowPayload();
+        if (!p) { showToast('Impossible de préparer la sauvegarde de cette grille.', 3000); return; }
         const ex = !asNew && currentLibId && library.find((x) => x.id === currentLibId);
-        if (ex) { ex.payload = p; ex.savedAt = Date.now(); ex.name = state.title || ex.name; }
-        else { const e = { id: newLibId(), name: (state.title || 'Sans titre').slice(0, 120), savedAt: Date.now(), payload: p }; library.push(e); setCurrent(e.id); }
-        if (writeLibrary()) showToast(ex ? 'Grille mise à jour dans la bibliothèque' : 'Grille enregistrée dans la bibliothèque', 2200);
+        let savedEntry;
+        if (ex) {
+          ex.payload = p; ex.savedAt = Date.now(); ex.name = (state.title || ex.name).slice(0, 120);
+          savedEntry = ex;
+        } else {
+          savedEntry = { id: newLibId(), name: (state.title || 'Sans titre').slice(0, 120), savedAt: Date.now(), payload: p };
+          library.push(savedEntry); setCurrent(savedEntry.id);
+        }
+        const localOK = writeLibrary();
+        // Une sauvegarde fichier accompagne toujours l'enregistrement explicite :
+        // elle reste récupérable même si le stockage local du navigateur change ou disparaît.
+        try {
+          exportJson([savedEntry], savedEntry.name);
+          showToast(localOK ? 'Grille enregistrée. Copie JSON téléchargée : conservez-la.' : 'Stockage local indisponible. Copie JSON téléchargée : conservez-la.', 4200);
+        } catch (err) {
+          showToast(localOK ? 'Grille enregistrée dans la bibliothèque, mais téléchargement JSON impossible.' : 'Échec du stockage local et du téléchargement JSON.', 4500);
+        }
         renderLibrary();
       }
       function exportJson(entries, name) {
