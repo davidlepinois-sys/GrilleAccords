@@ -2733,9 +2733,28 @@
         }
       }
 
+      // Calcule le nombre de rangées réellement imprimables sur une page A4 portrait.
+      // Le calcul reprend la zone utile utilisée par les sorties PDF et impression.
+      function getMeasuresPerA4Page() {
+        const pageWidth = 190;  // mm, A4 moins marges gauche/droite de 10 mm
+        const pageHeight = 277; // mm, A4 moins marges haut/bas de 10 mm
+        const canvasWidth = 1240;
+        const headerHeight = 132;
+        const cellHeight = 126;
+        const temp = document.createElement('canvas');
+        const ctx = temp.getContext('2d');
+        ctx.font = '15px "Bradley Hand", "Chalkboard SE", "Comic Sans MS", cursive, sans-serif';
+        const footerText = [state.footerNote, state.copyright].filter(Boolean).join('   ·   ');
+        const footerLines = footerText ? wrapCanvasText(ctx, footerText, canvasWidth - 80) : [];
+        const footerHeight = footerText ? Math.max(54, 24 + footerLines.length * 22) : 42;
+        const maxCanvasHeight = canvasWidth * pageHeight / pageWidth;
+        const rows = Math.max(1, Math.floor((maxCanvasHeight - headerHeight - footerHeight) / cellHeight));
+        return Math.max(1, Math.floor(Number(measuresPerRow) || 4) * rows);
+      }
+
       function exportAsPdfPopup() {
         try {
-          const barsPerPage = measuresPerRow * 4;
+          const barsPerPage = getMeasuresPerA4Page();
           const totalBars = Math.max(1, state.measures.length);
           const totalPages = Math.max(1, Math.ceil(totalBars / barsPerPage));
           const pageImages = [];
@@ -2770,7 +2789,7 @@
 
       function printGridPopup() {
         try {
-          const barsPerPage = Math.max(1, measuresPerRow * 4);
+          const barsPerPage = getMeasuresPerA4Page();
           const totalBars = Math.max(1, state.measures.length);
           const totalPages = Math.max(1, Math.ceil(totalBars / barsPerPage));
           const pageImages = [];
@@ -3363,7 +3382,7 @@
       }
       function exportAsPDF() {
         try {
-          const bars = measuresPerRow * 4, total = Math.max(1, state.measures.length), pages = Math.ceil(total / bars), imgs = [];
+          const bars = getMeasuresPerA4Page(), total = Math.max(1, state.measures.length), pages = Math.ceil(total / bars), imgs = [];
           for (let p = 0; p < pages; p++) {
             const c = renderPageToCanvas({ startMeasure: p * bars, endMeasure: Math.min(state.measures.length, (p + 1) * bars), isLastPage: p === pages - 1, pageNum: p + 1, totalPages: pages });
             imgs.push({ w: c.width, h: c.height, bytes: dataUrlToBytes(c.toDataURL('image/jpeg', 0.94)) });
