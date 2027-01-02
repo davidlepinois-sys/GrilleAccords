@@ -2759,12 +2759,53 @@
 
           w.document.write(
             `<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>${escapeHTML(state.title || 'Grille')}</title>` +
-            `<style>@page{size:A4 landscape;margin:10mm;}body{margin:0;background:#fff;}.print-page{display:flex;justify-content:center;align-items:flex-start;width:100%;}.page-break{page-break-after:always;break-after:page;}img{max-width:100%;max-height:185mm;width:auto;height:auto;}</style>` +
+            `<style>@page{size:A4 portrait;margin:10mm;}body{margin:0;background:#fff;}.print-page{display:flex;justify-content:center;align-items:flex-start;width:100%;}.page-break{page-break-after:always;break-after:page;}img{display:block;max-width:100%;max-height:277mm;width:auto;height:auto;margin:0 auto;object-fit:contain;}</style>` +
             `</head><body>${pagesHtml}<script>window.onload=function(){setTimeout(function(){window.print();},120);};<\/script></body></html>`
           );
           w.document.close();
         } catch (_err) {
           showToast("Erreur lors de la préparation de l'export PDF");
+        }
+      }
+
+      function printGridPopup() {
+        try {
+          const barsPerPage = Math.max(1, measuresPerRow * 4);
+          const totalBars = Math.max(1, state.measures.length);
+          const totalPages = Math.max(1, Math.ceil(totalBars / barsPerPage));
+          const pageImages = [];
+          for (let p = 0; p < totalPages; p++) {
+            const canvas = renderPageToCanvas({
+              startMeasure: p * barsPerPage,
+              endMeasure: Math.min(state.measures.length, (p + 1) * barsPerPage),
+              isLastPage: p === totalPages - 1,
+              pageNum: p + 1,
+              totalPages
+            });
+            pageImages.push(canvas.toDataURL('image/png'));
+          }
+          const w = window.open('', '_blank');
+          if (!w) {
+            showToast("Ouverture bloquée : autorisez les fenêtres contextuelles pour imprimer", 4200);
+            return;
+          }
+          const pagesHtml = pageImages.map((src, idx) =>
+            `<section class="print-page${idx < pageImages.length - 1 ? ' page-break' : ''}"><img src="${src}" alt="Page ${idx + 1}"></section>`
+          ).join('');
+          w.document.open();
+          w.document.write(`<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>${escapeHTML(state.title || 'Grille d’accords')}</title><style>
+            @page{size:A4 portrait;margin:10mm}
+            *{box-sizing:border-box}html,body{margin:0;padding:0;background:#fff}
+            .print-page{width:190mm;height:277mm;display:flex;align-items:flex-start;justify-content:center;overflow:hidden;}
+            .page-break{break-after:page;page-break-after:always}
+            img{display:block;max-width:190mm;max-height:277mm;width:auto;height:auto;object-fit:contain}
+            @media screen{body{padding:10mm}.print-page{margin:0 auto 10mm;box-shadow:0 1px 8px #bbb}}
+          </style></head><body>${pagesHtml}<script>
+            window.addEventListener('load',function(){setTimeout(function(){window.focus();window.print();},250)});
+          <\/script></body></html>`);
+          w.document.close();
+        } catch (err) {
+          showToast("Erreur lors de la préparation de l'impression");
         }
       }
 
@@ -3084,7 +3125,7 @@
       if (els.exportPngBtn) els.exportPngBtn.addEventListener('click', exportAsPNG);
       if (els.exportPdfBtn) els.exportPdfBtn.addEventListener('click', exportAsPDF);
       if (els.copyTextBtn) els.copyTextBtn.addEventListener('click', copyGridAsText);
-      if (els.printBtn) els.printBtn.addEventListener('click', () => window.print());
+      if (els.printBtn) els.printBtn.addEventListener('click', printGridPopup);
 
       document.addEventListener('click', (ev) => {
         if (!floatingPopMenu) return;
@@ -3297,7 +3338,7 @@
       function buildPdf(pages, title) {
         const enc = new TextEncoder(), chunks = [], offs = []; let len = 0;
         const put = (d) => { const b = typeof d === 'string' ? enc.encode(d) : d; chunks.push(b); len += b.length; };
-        const W = 841.89, H = 595.28, M = 28, n = pages.length, N = 3 + 3 * n;
+        const W = 595.28, H = 841.89, M = 28, n = pages.length, N = 3 + 3 * n;
         put(new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d, 0x31, 0x2e, 0x34, 0x0a, 0x25, 0xe2, 0xe3, 0xcf, 0xd3, 0x0a]));
         const begin = (id) => { offs[id] = len; put(id + ' 0 obj\n'); };
         begin(1); put('<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
